@@ -3,6 +3,8 @@ export type Bilde = {
   alt?: string
   bildetekst?: string
   favoritt?: boolean
+  forside?: boolean
+  kategori?: {navn: string; slug: string}
   asset?: {_ref: string}
   crop?: unknown
   hotspot?: unknown

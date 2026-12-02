@@ -8,6 +8,7 @@ import {HeartIcon} from '@sanity/icons/Heart'
 import {UsersIcon} from '@sanity/icons/Users'
 import {SunIcon} from '@sanity/icons/Sun'
 import {UserIcon} from '@sanity/icons/User'
+import {FolderIcon} from '@sanity/icons/Folder'
 
 // Venstremenyen: én liste per kategori, så resten. Steder har ingen egen liste.
 // Titlene hentes fra kategoridokumentene, så menyen følger navnet på nettsiden.
@@ -49,6 +50,11 @@ export const structure: StructureResolver = async (S, context) => {
               ]),
           ),
       ),
+      S.listItem()
+        .id('lose-bilder')
+        .title('Løse bilder')
+        .icon(FolderIcon)
+        .child(S.document().schemaType('loseBilder').documentId('loseBilder').title('Løse bilder')),
       S.divider(),
       S.documentTypeListItem('page').title('Sider (Om, Kontakt, Priser)').icon(DocumentTextIcon),
       S.documentTypeListItem('faq').title('Spørsmål og svar').icon(HelpCircleIcon),

@@ -2,7 +2,7 @@
 
 // Felles projeksjon for ett bilde: nok til å lage URL-er med fokuspunkt og riktig format.
 const BILDE = `{
-  _key, alt, bildetekst, favoritt, crop, hotspot, asset,
+  _key, alt, bildetekst, favoritt, forside, crop, hotspot, asset,
   "dim": asset->metadata.dimensions,
   "lqip": asset->metadata.lqip
 }`
@@ -43,6 +43,24 @@ export const GALLERI = `*[_type == "story" && count(bilder[favoritt == true]) > 
   navn, "slug": slug.current, "sted": sted->navn,
   "kategori": kategori->{navn, "slug": slug.current},
   "bilder": bilder[favoritt == true]${BILDE}
+}`
+
+// Favoritter som ikke hører til et oppdrag. Kategori brukes bare i filteret.
+export const LOSE_GALLERI = `coalesce(*[_id == "loseBilder"][0].bilder[favoritt == true]{
+  _key, alt, bildetekst, favoritt, forside, crop, hotspot, asset,
+  "dim": asset->metadata.dimensions,
+  "lqip": asset->metadata.lqip,
+  "kategori": kategori->{navn, "slug": slug.current}
+}, [])`
+
+// Karusellen: løse bilder først, deretter oppdrag med nyeste dato først.
+export const FORSIDE_BILDER = `{
+  "lose": coalesce(*[_id == "loseBilder"][0].bilder[forside == true]${BILDE}, []),
+  "oppdrag": *[_type == "story" && count(bilder[forside == true]) > 0] | order(dato desc) {
+    navn,
+    "sted": sted->navn,
+    "bilder": bilder[forside == true]${BILDE}
+  }
 }`
 
 export const FAQ_FORSIDE = `*[_type == "faq" && forsiden == true] | order(rekkefolge asc){sporsmal, svar}`

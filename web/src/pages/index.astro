@@ -6,22 +6,57 @@ import StoryKort from '../components/StoryKort.astro'
 import Faq from '../components/Faq.astro'
 import Kontaktfelt from '../components/Kontaktfelt.astro'
 import Profiler from '../components/Profiler.astro'
-import {innstillinger, kategorier, stories, faqForside, omtaleForside} from '../lib/data'
+import {innstillinger, kategorier, stories, faqForside, omtaleForside, forsideBilder} from '../lib/data'
 import {bedrift, faqSide} from '../lib/schema'
 import {bildeUrl, harBilde} from '../lib/bilde'
+import type {Bilde} from '../lib/typer'
 
 const i = await innstillinger()
 const alleKategorier = await kategorier()
 const alle = await stories()
+const utvalg = await forsideBilder()
 const faq = await faqForside()
 const omtale = await omtaleForside()
 
-// Karusellen: forsidebilder Karoline har valgt, ellers de nyeste
-const valgte = alle.filter((s) => s.iKarusell && harBilde(s.forsidebilde ?? null))
-const karusell = (valgte.length ? valgte : alle.slice(0, 8)).slice(0, 8).map((s) => {
-  const b = harBilde(s.forsidebilde ?? null) ? s.forsidebilde : s.forste
-  return {bilde: b ?? null, alt: b?.alt || `${s.navn} – ${s.sted ?? ''}`}
-})
+// Karusellen: bilder huket av for forsiden. Løse bilder først, deretter oppdrag.
+// Forsidebildet på oppdrag med «i karusell» kommer i tillegg. Uten noen avkrysning
+// brukes de gamle forsidebildene, maks 8.
+type Lysbilde = {bilde: Bilde; alt: string}
+const nokkel = (b: NonNullable<Bilde>) => b.asset?._ref || b._key || b.alt || ''
+const sett = new Set<string>()
+const merkede: Lysbilde[] = []
+function leggTil(bilde: Bilde, alt: string, kreverFil: boolean) {
+  if (!bilde) return
+  if (kreverFil && !harBilde(bilde)) return
+  if (!kreverFil && !harBilde(bilde) && !bilde.alt) return
+  const id = nokkel(bilde)
+  if (!id || sett.has(id)) return
+  sett.add(id)
+  merkede.push({bilde, alt: bilde.alt || alt})
+}
+
+const kandidater: {bilde: Bilde; alt: string}[] = [
+  ...(utvalg?.lose ?? []).map((bilde) => ({bilde, alt: 'Utvalgt bilde'})),
+  ...(utvalg?.oppdrag ?? []).flatMap((s) =>
+    (s.bilder ?? []).map((bilde) => ({bilde, alt: [s.navn, s.sted].filter(Boolean).join(' – ')})),
+  ),
+]
+const harFil = kandidater.some((x) => harBilde(x.bilde))
+for (const x of kandidater) leggTil(x.bilde, x.alt, harFil)
+
+let karusell: Lysbilde[]
+if (merkede.length) {
+  for (const s of alle) {
+    if (s.iKarusell) leggTil(s.forsidebilde ?? null, `${s.navn} – ${s.sted ?? ''}`, true)
+  }
+  karusell = merkede
+} else {
+  const valgte = alle.filter((s) => s.iKarusell && harBilde(s.forsidebilde ?? null))
+  karusell = (valgte.length ? valgte : alle.slice(0, 8)).slice(0, 8).map((s) => {
+    const b = harBilde(s.forsidebilde ?? null) ? s.forsidebilde : s.forste
+    return {bilde: b ?? null, alt: b?.alt || `${s.navn} – ${s.sted ?? ''}`}
+  })
+}
 
 const bryllup = alleKategorier.find((k) => k.slug === 'bryllup')
 const andre = alleKategorier.filter((k) => k.slug !== 'bryllup')

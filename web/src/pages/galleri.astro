@@ -3,22 +3,49 @@
 import Base from '../layouts/Base.astro'
 import Bilde from '../components/Bilde.astro'
 import Kontaktfelt from '../components/Kontaktfelt.astro'
-import {galleri, kategorier} from '../lib/data'
+import {galleri, kategorier, loseGalleri} from '../lib/data'
 import {bildeUrl, forholdFra, harBilde, tone} from '../lib/bilde'
 import {storyUrl} from '../lib/tekst'
 
 const data = await galleri()
+const lose = (await loseGalleri()) ?? []
 const k = await kategorier()
 
-// Fletter bildene fra ulike oppdrag, så galleriet ikke viser ett bryllup om gangen
-const koer = data.map((s) => s.bilder.filter(Boolean).map((b) => ({b: b!, s})))
-const bilder: {b: NonNullable<(typeof koer)[number][number]['b']>; s: (typeof data)[number]}[] = []
+type Rad = {
+  b: NonNullable<(typeof data)[number]['bilder'][number]>
+  etikett: string
+  kategoriSlug: string
+  kategoriNavn: string
+  lenke: string
+}
+
+// Fletter bildene fra ulike oppdrag, så galleriet ikke viser ett bryllup om gangen.
+// Løse bilder er en egen kø og har ingen lenke til et oppdrag.
+const koer: Rad[][] = [
+  ...data.map((s) =>
+    s.bilder.filter(Boolean).map((b) => ({
+      b: b!,
+      etikett: s.sted ? `${s.navn} · ${s.sted}` : s.navn,
+      kategoriSlug: s.kategori.slug,
+      kategoriNavn: s.kategori.navn,
+      lenke: storyUrl(s),
+    })),
+  ),
+  lose.filter(Boolean).map((b) => ({
+    b: b!,
+    etikett: b!.bildetekst || '',
+    kategoriSlug: b!.kategori?.slug || '',
+    kategoriNavn: b!.kategori?.navn || '',
+    lenke: '',
+  })),
+]
+const bilder: Rad[] = []
 for (let runde = 0; koer.some((q) => q.length > runde); runde++) {
   for (const q of koer) if (q[runde]) bilder.push(q[runde])
 }
 
 const FORSTE = 24
-const filtre = [{slug: 'alle', navn: 'Alle'}, ...k.filter((kat) => bilder.some((x) => x.s.kategori.slug === kat.slug))]
+const filtre = [{slug: 'alle', navn: 'Alle'}, ...k.filter((kat) => bilder.some((x) => x.kategoriSlug === kat.slug))]
 ---
 
 <Base aktiv="galleri" tittel="Galleri" beskrivelse="Et utvalg favorittbilder fra bryllup, familie, kjærestebilder og ansattbilder av fotograf Karoline Rage.">
@@ -36,26 +63,27 @@ const filtre = [{slug: 'alle', navn: 'Alle'}, ...k.filter((kat) => bilder.some((
   <section aria-label="Bilder" class="galleri" data-forste={FORSTE}>
     <div class="galleri__flate">
       {
-        bilder.map(({b, s}, n) => {
+        bilder.map((rad, n) => {
+          const {b} = rad
           const ar = forholdFra(b, 1.5)
           return (
             <button
               type="button"
               class="galleri__bilde"
-              data-kategori={s.kategori.slug}
+              data-kategori={rad.kategoriSlug}
               data-n={n}
               data-stor={harBilde(b) ? bildeUrl(b, 2000) : ''}
               data-ar={ar}
               data-tone={tone(n)}
               data-alt={b.alt || ''}
-              data-navn={s.sted ? `${s.navn} · ${s.sted}` : s.navn}
-              data-lenke={storyUrl(s)}
-              data-kategorinavn={s.kategori.navn}
+              data-navn={rad.etikett}
+              data-lenke={rad.lenke || undefined}
+              data-kategorinavn={rad.kategoriNavn}
               hidden={n >= FORSTE}
               style={`flex:${ar} 1 ${Math.round(ar * 320)}px;`}
-              aria-label={`Vis større: ${b.alt || s.navn}`}
+              aria-label={`Vis større: ${b.alt || rad.etikett || 'bilde'}`}
             >
-              <Bilde bilde={b} i={n} alt={b.alt || ''} sizes="(max-width: 720px) 100vw, 40vw" bredder={[400, 800, 1200]} etikett={s.sted ? `${s.navn} · ${s.sted}` : s.navn} />
+              <Bilde bilde={b} i={n} alt={b.alt || ''} sizes="(max-width: 720px) 100vw, 40vw" bredder={[400, 800, 1200]} etikett={rad.etikett || undefined} />
             </button>
           )
         })
@@ -140,8 +168,13 @@ const filtre = [{slug: 'alle', navn: 'Alle'}, ...k.filter((kat) => bilder.some((
     img.alt = b.dataset.alt || ''
     navn.textContent = b.dataset.navn || ''
     pos.textContent = `${aapen + 1} av ${s.length}`
-    lenke.href = b.dataset.lenke || '/'
-    lenke.textContent = b.dataset.kategori === 'bryllup' ? 'Se hele bryllupet →' : `Se mer fra ${b.dataset.kategorinavn?.toLowerCase()} →`
+    if (b.dataset.lenke) {
+      lenke.hidden = false
+      lenke.href = b.dataset.lenke
+      lenke.textContent = b.dataset.kategori === 'bryllup' ? 'Se hele bryllupet →' : `Se mer fra ${b.dataset.kategorinavn?.toLowerCase()} →`
+    } else {
+      lenke.hidden = true
+    }
   }
   alle.forEach((b) =>
     b.addEventListener('click', () => {

@@ -8,7 +8,7 @@ import {theme} from './theme'
 import {projectId, dataset} from './env'
 import {Logo} from './components/Logo'
 
-const SINGLETONS = new Set(['siteSettings'])
+const SINGLETONS = new Set(['siteSettings', 'loseBilder'])
 
 export default defineConfig({
   name: 'default',

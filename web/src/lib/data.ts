@@ -2,7 +2,7 @@
 // bare får én forespørsel per spørring selv om mange sider bruker den.
 // Med DEMO=1 brukes eksempelinnholdet fra skissene i stedet for Sanity.
 import * as Q from './queries'
-import type {Faq, Innstillinger, Kategori, Omtale, StoryKort} from './typer'
+import type {Bilde, Faq, Innstillinger, Kategori, Omtale, StoryKort} from './typer'
 import {utenPlassholder} from './tekst'
 
 const DEMO = import.meta.env.DEMO === '1' || process.env.DEMO === '1'
@@ -29,7 +29,7 @@ export type StoryFull = StoryKort & {
   sted?: string
   stedInfo?: {navn: string; region?: string; preposisjon?: 'i' | 'på'}
   kategori: {_id: string; navn: string; slug: string; prisFra?: string}
-  bilder?: import('./typer').Bilde[]
+  bilder?: Bilde[]
   omtale?: Omtale
 }
 
@@ -38,7 +38,12 @@ export type GalleriStory = {
   slug: string
   sted?: string
   kategori: {navn: string; slug: string}
-  bilder: import('./typer').Bilde[]
+  bilder: Bilde[]
+}
+
+export type ForsideBilder = {
+  lose: Bilde[]
+  oppdrag: {navn: string; sted?: string; bilder: Bilde[]}[]
 }
 
 export type Side = {
@@ -47,13 +52,15 @@ export type Side = {
   ingress?: string
   tekst?: unknown[]
   seo?: {tittel?: string; beskrivelse?: string}
-  bilde?: import('./typer').Bilde
+  bilde?: Bilde
 }
 
 export const innstillinger = () => q<Innstillinger>(Q.INNSTILLINGER)
 export const kategorier = () => q<Kategori[]>(Q.KATEGORIER)
 export const stories = () => q<StoryKort[]>(Q.STORIES)
 export const galleri = () => q<GalleriStory[]>(Q.GALLERI)
+export const loseGalleri = () => q<Bilde[]>(Q.LOSE_GALLERI)
+export const forsideBilder = () => q<ForsideBilder>(Q.FORSIDE_BILDER)
 function reneSporsmal(liste: Faq[]) {
   return liste.map((f) => ({...f, svar: utenPlassholder(f.svar)})).filter((f) => f.sporsmal && f.svar)
 }

@@ -1,7 +1,7 @@
 import {defineField, defineType} from 'sanity'
 import {ImageIcon} from '@sanity/icons/Image'
 
-// Ett bilde i et oppdrag: fokuspunkt, beskrivelse, bildetekst og favoritt.
+// Ett bilde: fokuspunkt, beskrivelse, bildetekst, galleri og forside.
 export const bilde = defineType({
   name: 'bilde',
   title: 'Bilde',
@@ -21,7 +21,7 @@ export const bilde = defineType({
       name: 'bildetekst',
       title: 'Bildetekst',
       type: 'string',
-      description: 'Valgfritt. Vises under bildet på bryllupssiden.',
+      description: 'Valgfritt. Vises under bildet på oppdragssiden. For løse bilder brukes den som etikett i galleriet.',
     }),
     defineField({
       name: 'favoritt',
@@ -29,13 +29,32 @@ export const bilde = defineType({
       type: 'boolean',
       initialValue: false,
     }),
+    defineField({
+      name: 'forside',
+      title: 'Vis på forsiden',
+      type: 'boolean',
+      description: 'Vises i karusellen øverst på forsiden. Vanligvis færre bilder her enn i galleriet.',
+      initialValue: false,
+      // Forsidebildet på oppdraget styres av «Vis i karusellen», ikke dette feltet.
+      hidden: ({path}) => path[0] === 'forsidebilde',
+    }),
+    defineField({
+      name: 'kategori',
+      title: 'Kategori i galleriet',
+      type: 'reference',
+      to: [{type: 'category'}],
+      options: {disableNew: true},
+      description: 'Valgfritt. Brukes bare til filteret i galleriet. Uten kategori vises bildet under «Alle».',
+      hidden: ({document}) => document?._type !== 'loseBilder',
+    }),
   ],
   preview: {
-    select: {media: 'asset', alt: 'alt', favoritt: 'favoritt'},
-    prepare: ({media, alt, favoritt}) => ({
+    select: {media: 'asset', alt: 'alt', favoritt: 'favoritt', forside: 'forside'},
+    prepare: ({media, alt, favoritt, forside}) => ({
       media,
       title: alt || 'Mangler beskrivelse',
-      subtitle: favoritt ? '★ Favoritt' : undefined,
+      subtitle:
+        [favoritt ? '★ Galleri' : null, forside ? 'Forside' : null].filter(Boolean).join(' · ') || undefined,
     }),
   },
 })

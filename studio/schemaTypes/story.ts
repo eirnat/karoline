@@ -114,6 +114,7 @@ export const story = defineType({
       name: 'iKarusell',
       title: 'Vis forsidebildet i karusellen på forsiden',
       type: 'boolean',
+      description: 'Viser forsidebildet over. Enkeltbilder i listen under kan også hukes av for forsiden.',
       initialValue: false,
       group: 'innhold',
     }),
@@ -125,7 +126,7 @@ export const story = defineType({
       options: {layout: 'grid'},
       components: {input: BilderInput},
       description:
-        'Dra inn opptil 100 bilder om gangen. Bytt til «Liste» for å skrive tekst til mange bilder på rad. Stjernemerkede bilder vises i galleriet.',
+        'Dra inn opptil 100 bilder om gangen. Bytt til «Liste» for å skrive tekst til mange bilder på rad. Stjerne viser bildet i galleriet. Huset viser det på forsiden.',
       group: 'innhold',
     }),
     defineField({
