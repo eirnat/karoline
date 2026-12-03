@@ -396,15 +396,35 @@ const delUrl = encodeURIComponent(side)
   }
 
   .story__omtale {
-    max-width: 820px;
-    margin: 96px auto 0;
-    padding: 0 24px;
+    margin-top: 96px;
+    padding: 120px 24px;
+    background: var(--felt-mork);
+    color: var(--paa-mork);
     text-align: center;
   }
+  .story__omtale :focus-visible {
+    outline-color: var(--paa-mork);
+  }
+  .story__omtale::before {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 1px;
+    margin: 0 auto 40px;
+    background: color-mix(in srgb, var(--paa-mork) 55%, transparent);
+  }
   .story__omtale blockquote {
-    margin: 0 0 20px;
+    max-width: 820px;
+    margin: 0 auto 20px;
     font-size: clamp(34px, 2.4vw, 48px);
     line-height: 1.4;
+    color: var(--paa-mork);
+  }
+  .story__omtale .etikett {
+    color: var(--paa-mork-dempet);
+  }
+  .story__omtale + .flere {
+    margin-top: 0;
   }
 
   .flere {
@@ -503,6 +523,10 @@ const delUrl = encodeURIComponent(side)
     .story__etter ul {
       font-size: 17px;
       line-height: 1.7;
+    }
+    .story__omtale {
+      margin-top: 40px;
+      padding: 64px 24px;
     }
     .flere {
       margin-top: 40px;

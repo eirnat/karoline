@@ -169,6 +169,7 @@ export function demoSvar(query: string, params: Record<string, unknown>): unknow
           {_key: 'c', rolle: 'Kjole', navn: '[navn]'},
           {_key: 'd', rolle: 'Hår og sminke', navn: '[navn]'},
         ],
+        omtale: k.slug === 'bryllup' ? {sitat: '[Sitat fra et brudepar – for eksempel hva de følte da de så bildene for første gang.]', navn: '[Navn & navn]', sted: '[Sted]'} : null,
       }
     }
     default:

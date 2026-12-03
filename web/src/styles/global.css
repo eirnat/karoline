@@ -3,11 +3,14 @@
 :root {
   --bakgrunn: #f2f1e8;
   --overskrift: #5c4342;
+  --felt-mork: #5c4342;
+  --paa-mork: var(--bakgrunn);
   --under: #927a5c;
   --svart: var(--overskrift);
   --hvit: #ffffff;
   --papir: #faf9f3;
   --lysgra: #e4dfd0;
+  --paa-mork-dempet: var(--lysgra);
   --mellomgra: var(--overskrift);
   --linjegra: #d2c7b6;
   --serif: 'Fraunces Variable', Georgia, serif;
