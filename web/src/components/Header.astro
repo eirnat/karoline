@@ -7,18 +7,17 @@ interface Props {
 const {aktiv} = Astro.props
 
 const MENY = [
-  {id: 'hjem', tekst: 'Hjem', href: '/'},
   {id: 'bryllup', tekst: 'Bryllup', href: '/bryllup'},
-  {id: 'andre', tekst: 'Andre oppdrag', href: '/#tjenester'},
+  {id: 'andre', tekst: 'Andre prosjekter', href: '/#tjenester'},
   {id: 'galleri', tekst: 'Galleri', href: '/galleri'},
-  {id: 'om', tekst: 'Om', href: '/om'},
+  {id: 'om', tekst: 'Om meg', href: '/om'},
   {id: 'kontakt', tekst: 'Kontakt', href: '/kontakt'},
 ] as const
 ---
 
 <header class="topp">
   <div class="topp__pc">
-    <Logo />
+    <Logo lys />
     <nav aria-label="Hovedmeny" class="meny">
       {
         MENY.map((m) => (
@@ -31,10 +30,9 @@ const MENY = [
   </div>
 
   <div class="topp__mobil">
-    <span aria-hidden="true" class="topp__luft"></span>
-    <Logo storrelse="liten" />
+    <Logo lys storrelse="liten" />
     <button type="button" class="hamburger" aria-label="Åpne meny" aria-expanded="false" aria-controls="mobilmeny">
-      <svg aria-hidden="true" width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.2">
+      <svg aria-hidden="true" width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5">
         <line x1="0" y1="1" x2="24" y2="1"></line><line x1="0" y1="8" x2="24" y2="8"></line><line x1="0" y1="15" x2="24" y2="15"></line>
       </svg>
     </button>
@@ -67,34 +65,44 @@ const MENY = [
 </script>
 
 <style>
+  .topp {
+    background: var(--topp);
+    color: var(--bakgrunn);
+  }
+  .topp :focus-visible {
+    outline-color: var(--bakgrunn);
+  }
   .topp__pc {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 28px;
-    padding: 40px 16px;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 18px var(--kant);
   }
   .meny {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px clamp(4px, 3vw, 56px);
+    justify-content: flex-end;
+    gap: 4px 28px;
   }
   .meny a,
   .mobilmeny a {
-    padding: 13px 28px;
-    font-family: var(--sans);
-    font-weight: 300;
+    padding: 8px 0;
+    font-family: var(--grotesk);
+    font-weight: 700;
     font-size: 13px;
-    letter-spacing: 1.5px;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     text-decoration: none;
-    color: var(--svart);
-    border: 2px solid transparent;
+    color: var(--bakgrunn);
+    border-bottom: 1px solid transparent;
   }
   .meny a[aria-current='page'],
-  .meny a:hover {
-    border-color: var(--svart);
+  .meny a:hover,
+  .mobilmeny a[aria-current='page'],
+  .mobilmeny a:hover {
+    color: var(--bakgrunn);
+    border-bottom-color: var(--bakgrunn);
   }
   .topp__mobil,
   .mobilmeny {
@@ -106,7 +114,6 @@ const MENY = [
       position: sticky;
       top: 0;
       z-index: 20;
-      background: var(--bakgrunn);
     }
     .topp__pc {
       display: none;
@@ -116,18 +123,14 @@ const MENY = [
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 4px;
-      border-bottom: 1px solid var(--lysgra);
+      padding: 0 12px 0 20px;
     }
-    .topp__luft,
     .hamburger {
       width: 48px;
       height: 48px;
-    }
-    .hamburger {
       background: transparent;
       border: 0;
-      color: var(--svart);
+      color: var(--bakgrunn);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -141,10 +144,11 @@ const MENY = [
       position: fixed;
       inset: var(--mobil-topp) 0 0 0;
       padding: 48px 24px;
-      background: var(--bakgrunn);
+      background: var(--topp);
     }
-    .mobilmeny a[aria-current='page'] {
-      border-color: var(--svart);
+    .mobilmeny a {
+      font-size: 16px;
+      padding: 12px 8px;
     }
   }
 </style>

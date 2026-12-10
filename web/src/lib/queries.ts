@@ -17,7 +17,9 @@ const STORY_KORT = `{
 }`
 
 export const INNSTILLINGER = `*[_id == "siteSettings"][0]{
-  ..., "delingsbilde": delingsbilde${BILDE}
+  ...,
+  "delingsbilde": delingsbilde${BILDE},
+  "kontaktBilde": kontaktBilde${BILDE}
 }`
 
 export const KATEGORIER = `*[_type == "category" && defined(slug.current)] | order(rekkefolge asc) {

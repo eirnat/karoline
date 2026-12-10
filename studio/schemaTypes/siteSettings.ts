@@ -52,6 +52,13 @@ export const siteSettings = defineType({
     defineField({name: 'navn', title: 'Bedriftsnavn', type: 'string', group: 'kontakt', initialValue: 'Fotograf Karoline Rage'}),
     defineField({name: 'epost', title: 'E-post', type: 'string', group: 'kontakt'}),
     defineField({name: 'telefon', title: 'Telefon', type: 'string', group: 'kontakt'}),
+    defineField({
+      name: 'kontaktBilde',
+      title: 'Bilde ved siden av skjemaet',
+      type: 'bilde',
+      group: 'kontakt',
+      description: 'Vises til venstre for kontaktskjemaet. Hvis feltet er tomt, brukes bildet på selve kontaktsiden.',
+    }),
     defineField({name: 'instagram', title: 'Instagram-brukernavn', type: 'string', description: 'Uten @', group: 'kontakt'}),
     defineField({
       name: 'googleUrl',

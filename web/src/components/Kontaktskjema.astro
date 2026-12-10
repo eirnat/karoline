@@ -10,24 +10,48 @@ const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
 
 <form class="skjema" method="post" action="/api/kontakt" data-skjema>
   <div class="skjema__rad">
-    <label>Navn<input name="navn" autocomplete="name" required /></label>
-    <label>E-post<input name="epost" type="email" autocomplete="email" required /></label>
+    <label>
+      <span class="skjema__navn">Navn <span>(fornavn og etternavn)</span></span>
+      <input name="navn" autocomplete="name" required />
+    </label>
+    <label>
+      E-post
+      <input name="epost" type="email" autocomplete="email" required />
+    </label>
   </div>
-  <div class="skjema__rad">
-    <label>Telefon <span>(valgfritt)</span><input name="telefon" type="tel" autocomplete="tel" /></label>
-    <label
-      >Hva gjelder det?
-      <select name="oppdrag">
+
+  <fieldset>
+    <legend>Fortell meg om oppdraget</legend>
+    <label>
+      Hvilken type fotografering?
+      <select name="oppdrag" required>
+        <option value="">Velg type</option>
         {kategorier.map((k) => <option>{k.navn}</option>)}
         <option>Annet</option>
       </select>
     </label>
-  </div>
-  <div class="skjema__rad">
-    <label>Dato <span>(hvis dere vet den)</span><input name="dato" type="date" /></label>
-    <label>Sted<input name="sted" placeholder="For eksempel Solstua, Oslo" /></label>
-  </div>
-  <label>Fortell litt om dere og hva dere ønsker dere<textarea name="melding" rows="6" required></textarea></label>
+    <label>
+      Hvor skal fotograferingen foregå?
+      <input name="sted" autocomplete="off" />
+    </label>
+    <label>
+      Har du en spesifikk dato?
+      <input name="dato" autocomplete="off" />
+    </label>
+    <label>
+      Fortell meg gjerne litt om hva dere ser for dere.
+      <textarea name="melding" rows="6" required></textarea>
+    </label>
+    <label>
+      Hvordan fant dere meg?
+      <input name="hvordan" autocomplete="off" />
+    </label>
+    <label>
+      <span class="skjema__navn">Er det noe annet dere vil at jeg skal vite? <span>(valgfritt)</span></span>
+      <textarea name="annet" rows="4"></textarea>
+    </label>
+  </fieldset>
+
   <input type="text" name="nettside" class="skjult" tabindex="-1" autocomplete="off" aria-hidden="true" />
   {turnstile && <div class="cf-turnstile" data-sitekey={turnstile} data-language="nb" />}
   <button type="submit" class="knapp knapp--full-mobil">Send forespørsel</button>
@@ -68,22 +92,32 @@ const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
     gap: 20px;
     text-align: left;
   }
-  .skjema__rad {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  fieldset {
+    margin: 8px 0 0;
+    padding: 0;
+    border: 0;
+    display: flex;
+    flex-direction: column;
     gap: 20px;
+  }
+  legend {
+    margin-bottom: 4px;
+    padding: 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-style: italic;
+    font-size: clamp(32px, 3vw, 36px);
+    line-height: 1.15;
+    color: var(--overskrift);
   }
   label {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    font-size: 12px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+    font-size: 16px;
+    line-height: 1.4;
   }
-  label span {
-    text-transform: none;
-    letter-spacing: 0;
+  .skjema__navn span {
     color: var(--mellomgra);
   }
   input,
@@ -91,8 +125,6 @@ const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
   textarea {
     font: inherit;
     font-size: 17px;
-    letter-spacing: 0;
-    text-transform: none;
     padding: 12px 14px;
     border: 1px solid var(--linjegra);
     border-radius: 0;
@@ -107,11 +139,11 @@ const turnstile = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
     border-color: var(--svart);
   }
   button {
-    align-self: center;
+    align-self: flex-start;
     margin-top: 12px;
   }
   .skjema__status {
-    text-align: center;
+    text-align: left;
     min-height: 1.7em;
   }
 </style>

@@ -16,6 +16,27 @@ interface Env {
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {status, headers: {'Content-Type': 'application/json; charset=utf-8'}})
 
+// Per Worker-instans, ikke delt på tvers av alle. Turnstile er sperren som gjelder overalt.
+const VINDUS_MS = 60 * 60 * 1000
+const MAKS_FORSOK = 5
+const forsok = new Map<string, number[]>()
+
+function forOfte(ip: string) {
+  const na = Date.now()
+  const liste = (forsok.get(ip) ?? []).filter((t) => na - t < VINDUS_MS)
+  if (liste.length >= MAKS_FORSOK) {
+    forsok.set(ip, liste)
+    return true
+  }
+  liste.push(na)
+  forsok.set(ip, liste)
+  if (forsok.size > 500) {
+    const eldst = forsok.keys().next().value
+    if (eldst) forsok.delete(eldst)
+  }
+  return false
+}
+
 async function sjekkTurnstile(token: string, secret: string, ip: string | null) {
   const body = new FormData()
   body.append('secret', secret)
@@ -41,30 +62,32 @@ async function kontakt(request: Request, env: Env) {
   const epost = felt('epost')
   const melding = felt('melding')
   if (!navn || !epost || !melding || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(epost)) {
-    return svar(false, 'Fyll inn navn, en gyldig e-post og en melding.')
+    return svar(false, 'Fyll inn navn, en gyldig e-post og litt om hva dere ser for dere.')
   }
 
-  if (env.TURNSTILE_SECRET) {
-    const ok = await sjekkTurnstile(felt('cf-turnstile-response'), env.TURNSTILE_SECRET, request.headers.get('CF-Connecting-IP'))
-    if (!ok) return svar(false, 'Spamsjekken feilet. Last siden på nytt og prøv igjen.')
-  }
-
-  if (!env.EPOST || !env.KONTAKT_FRA || !env.KONTAKT_TIL) {
-    console.error('Kontaktskjema: EPOST, KONTAKT_FRA eller KONTAKT_TIL er ikke satt opp')
+  if (!env.EPOST || !env.KONTAKT_FRA || !env.KONTAKT_TIL || !env.TURNSTILE_SECRET) {
+    console.error('Kontaktskjema: e-post eller TURNSTILE_SECRET er ikke satt opp')
     return svar(false, 'Skjemaet er ikke ferdig satt opp ennå.', 503)
   }
+
+  const ip = request.headers.get('CF-Connecting-IP')
+  if (forOfte(ip || 'ukjent')) return svar(false, 'For mange forsøk. Vent en time og prøv igjen.', 429)
+
+  const ok = await sjekkTurnstile(felt('cf-turnstile-response'), env.TURNSTILE_SECRET, ip)
+  if (!ok) return svar(false, 'Spamsjekken feilet. Last siden på nytt og prøv igjen.')
 
   const fakta = [
     ['Navn', navn],
     ['E-post', epost],
-    ['Telefon', felt('telefon')],
-    ['Gjelder', felt('oppdrag')],
-    ['Dato', felt('dato')],
+    ['Type fotografering', felt('oppdrag')],
     ['Sted', felt('sted')],
+    ['Dato', felt('dato')],
+    ['Hvordan de fant meg', felt('hvordan')],
+    ['Annet', felt('annet')],
   ]
     .filter(([, v]) => v)
     .map(([k, v]) => `${k}: ${v}`)
-  const tekst = [...fakta, '', melding].join('\n')
+  const tekst = [...fakta, '', 'Hva de ser for seg:', melding].join('\n')
 
   try {
     await env.EPOST.send({

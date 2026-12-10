@@ -70,10 +70,10 @@ Adresser: tjenester ligger på `/bryllup`, `/familie`, `/tur`, `/ansattbilder`, 
 
 1. **Hvor: GitHub** → Settings → Secrets and variables → Actions:
    - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
-   - Variables (valgfritt): `PUBLIC_TURNSTILE_SITE_KEY`, `SITE_URL`, og `PUBLIC_SANITY_PROJECT_ID` hvis du vil bruke et annet prosjekt
+   - Variables: `PUBLIC_TURNSTILE_SITE_KEY` (påkrevd for kontaktskjemaet), `SITE_URL`, og `PUBLIC_SANITY_PROJECT_ID` hvis du vil bruke et annet prosjekt
 
    Prosjekt-ID-en `ujffh8q9` er lagt inn i koden. Siden bygges ved hver endring, men legges ikke ut før Cloudflare-nøklene finnes.
-2. **Hvor: Sanity** → API → Webhooks: URL `https://api.github.com/repos/eirnat/karoline/dispatches`, projeksjon `{"event_type": "sanity-publish"}`, header `Authorization: Bearer <GitHub-token>`.
+2. **Hvor: Sanity** → API → Webhooks: URL `https://api.github.com/repos/eirnat/karoline/dispatches`, projeksjon `{"event_type": "sanity-publish"}`, header `Authorization: Bearer <GitHub-token>`. Tokenet skal være en finmasket tilgangsnøkkel som bare gjelder dette repoet, med rettigheten Contents: Read and write og ingen andre rettigheter. GitHub krever den skrivetilgangen for å starte et bygg. En klassisk nøkkel med full `repo`-tilgang skal ikke brukes.
 3. **Hvor: Terminal**, i `studio/`: `npm run deploy` legger ut Studio på `karolinerage.sanity.studio`.
 
 ## Kontaktskjema
@@ -82,6 +82,6 @@ Skjemaet virker først når e-post er satt opp i Cloudflare:
 
 1. **Hvor: Cloudflare** → Email Routing: bekreft Karolines adresse. Sjekk at eksisterende MX-poster for e-post ikke overskrives.
 2. **Hvor: Cursor**, `web/wrangler.jsonc`: fyll inn `KONTAKT_FRA` og `KONTAKT_TIL`, og slå på `send_email`.
-3. **Hvor: Terminal**, i `web/`: `npx wrangler secret put TURNSTILE_SECRET` (valgfritt, men anbefalt).
+3. **Hvor: Terminal**, i `web/`: `npx wrangler secret put TURNSTILE_SECRET`. Uten denne hemmeligheten, og uten `PUBLIC_TURNSTILE_SITE_KEY` i bygget, sender ikke skjemaet e-post.
 
 Repoet er offentlig. Legg aldri tokens eller `.env` i koden.

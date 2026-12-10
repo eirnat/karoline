@@ -11,7 +11,14 @@ import Profiler from '../components/Profiler.astro'
 import {innstillinger, kategorier, sider, stories, faqKategori, type Side} from '../lib/data'
 import {faqSide, kontaktSide, profilSide, tjeneste} from '../lib/schema'
 import {kortTekst, utenPlassholder} from '../lib/tekst'
+import {harBilde} from '../lib/bilde'
 import type {Kategori} from '../lib/typer'
+
+const kontaktInnledning = [
+  'Så hyggelig at du vil ta kontakt!',
+  'Ta gjerne i bruk kontaktskjemaet mitt om du har noen spørsmål, ønsker å få et innblikk i mine tjenester eller er klar for å booke fotografering. Jeg svarer gjerne på de spørsmålene du måtte ha, og ser frem til å høre fra deg!',
+  'Fyll ut skjemaet nedenfor, så svarer jeg så snart jeg har anledning.',
+]
 
 export async function getStaticPaths() {
   const k = await kategorier()
@@ -38,6 +45,13 @@ const ingress = kategori
   ? kategori.ingress || [kategori.kortTekst, utenPlassholder(kategori.prisFra)].filter(Boolean).join(' ')
   : side?.ingress || (side?.slug === 'om' ? i?.omTekst : undefined)
 const erKontakt = side?.slug === 'kontakt'
+const kontaktBilde = erKontakt
+  ? harBilde(i?.kontaktBilde ?? null)
+    ? i!.kontaktBilde
+    : harBilde(side?.bilde ?? null)
+      ? side!.bilde
+      : null
+  : null
 const aktiv = erBryllup ? 'bryllup' : kategori ? 'andre' : side?.slug === 'om' ? 'om' : erKontakt ? 'kontakt' : undefined
 const tittel = kategori ? kategori.navn : side!.tittel
 
@@ -53,17 +67,27 @@ const schema = kategori
 <Base
   aktiv={aktiv}
   tittel={(kategori ?? side)?.seo?.tittel || (kategori ? `${kategori.navn} – fotograf i Rogaland og på Vestlandet` : tittel)}
-  beskrivelse={(kategori ?? side)?.seo?.beskrivelse || kortTekst(ingress || '')}
+  beskrivelse={(kategori ?? side)?.seo?.beskrivelse || kortTekst(erKontakt ? kontaktInnledning.join(' ') : ingress || '')}
   delingsbilde={kategori?.bilde ?? side?.bilde}
   schema={schema}
 >
   <section class="topptekst">
     <h1>{tittel}</h1>
     <span class="strek strek--tett"></span>
-    {ingress && <p class="ingress">{ingress}</p>}
+    {
+      erKontakt ? (
+        <div class="kontakt__innledning">
+          {kontaktInnledning.map((avsnitt) => (
+            <p class="ingress">{avsnitt}</p>
+          ))}
+        </div>
+      ) : (
+        ingress && <p class="ingress">{ingress}</p>
+      )
+    }
   </section>
 
-  {side?.bilde && <Bilde bilde={side.bilde} class="side__bilde" sizes="(max-width: 960px) 100vw, 960px" />}
+  {side?.bilde && !erKontakt && <Bilde bilde={side.bilde} class="side__bilde" sizes="(max-width: 960px) 100vw, 960px" />}
 
   {tekstHtml && <div class="brodtekst" set:html={tekstHtml} />}
 
@@ -101,8 +125,23 @@ const schema = kategori
 
   {erKontakt && (
     <section class="seksjon kontaktside">
-      <Profiler innstillinger={i} />
-      <Kontaktskjema kategorier={alleKategorier} />
+      <div class:list={['kontakt-rad', {'kontakt-rad--bilde': kontaktBilde}]}>
+        {
+          kontaktBilde && (
+            <Bilde
+              bilde={kontaktBilde}
+              forhold={4 / 5}
+              class="kontakt-rad__bilde"
+              sizes="(max-width: 800px) 100vw, 40vw"
+              alt={kontaktBilde.alt || 'Karoline Rage'}
+            />
+          )
+        }
+        <div class="kontakt-rad__skjema">
+          <Profiler innstillinger={i} />
+          <Kontaktskjema kategorier={alleKategorier} />
+        </div>
+      </div>
     </section>
   )}
 
@@ -119,7 +158,7 @@ const schema = kategori
     text-align: center;
   }
   .topptekst h1 {
-    font-size: clamp(36px, 4.2vw, 56px);
+    font-size: clamp(48px, 4.5vw, 56px);
   }
   .topptekst .ingress {
     margin-top: 28px;
@@ -155,10 +194,10 @@ const schema = kategori
   }
   .pakke__pris {
     margin: 8px 0 12px;
-    font-family: var(--sans);
-    font-weight: 300;
-    font-size: 13px;
-    letter-spacing: 2px;
+    font-family: var(--grotesk);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--mellomgra);
   }
@@ -167,18 +206,40 @@ const schema = kategori
     color: var(--mellomgra);
     padding: 0 24px 96px;
   }
+  .kontakt__innledning {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    margin-top: 28px;
+  }
   .kontaktside {
     padding-top: 0;
   }
-  .kontaktside :global(.profiler) {
-    margin-bottom: 40px;
+  .kontakt-rad {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .kontakt-rad--bilde {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1.15fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .kontakt-rad--bilde :global(.skjema) {
+    max-width: none;
+    margin: 0;
+  }
+  .kontakt-rad--bilde :global(.profiler) {
+    justify-content: flex-start;
+    margin-top: 0;
+    margin-bottom: 28px;
   }
   @media (max-width: 720px) {
     .topptekst {
       padding: 36px 24px 28px;
     }
     .topptekst h1 {
-      font-size: 34px;
+      font-size: 48px;
     }
     .topptekst .ingress {
       margin-top: 18px;
@@ -192,6 +253,13 @@ const schema = kategori
     }
     .kontaktside {
       padding: 0 24px 56px;
+    }
+    .kontakt__innledning {
+      margin-top: 18px;
+    }
+    .kontakt-rad--bilde {
+      grid-template-columns: 1fr;
+      gap: 32px;
     }
   }
 </style>

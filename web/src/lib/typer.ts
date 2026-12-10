@@ -59,6 +59,7 @@ export type Innstillinger = {
   seoTittel?: string
   seoBeskrivelse?: string
   delingsbilde?: Bilde
+  kontaktBilde?: Bilde
 } | null
 
 export type Faq = {sporsmal: string; svar: string}

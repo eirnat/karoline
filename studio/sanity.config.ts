@@ -1,6 +1,5 @@
 import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
-import {visionTool} from '@sanity/vision'
 import {nbNOLocale} from '@sanity/locale-nb-no'
 import {schemaTypes} from './schemaTypes'
 import {structure, defaultDocumentNode} from './structure'
@@ -20,7 +19,6 @@ export default defineConfig({
   plugins: [
     structureTool({structure, defaultDocumentNode}),
     nbNOLocale(),
-    visionTool({title: 'GROQ'}),
   ],
   schema: {
     types: schemaTypes,

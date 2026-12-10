@@ -203,7 +203,7 @@ const filtre = [{slug: 'alle', navn: 'Alle'}, ...k.filter((kat) => bilder.some((
     margin-bottom: 20px;
   }
   .topptekst h1 {
-    font-size: clamp(36px, 4.2vw, 56px);
+    font-size: clamp(48px, 4.5vw, 56px);
   }
   .topptekst .ingress {
     margin-top: 28px;
@@ -220,10 +220,10 @@ const filtre = [{slug: 'alle', navn: 'Alle'}, ...k.filter((kat) => bilder.some((
     padding: 11px 24px;
     background: transparent;
     cursor: pointer;
-    font-family: var(--sans);
-    font-weight: 300;
-    font-size: 13px;
-    letter-spacing: 1.5px;
+    font-family: var(--grotesk);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--svart);
     border: 2px solid transparent;
@@ -256,8 +256,8 @@ const filtre = [{slug: 'alle', navn: 'Alle'}, ...k.filter((kat) => bilder.some((
   .galleri__bilde :global(.bilde__etikett) {
     left: 14px;
     bottom: 12px;
-    font-family: var(--sans);
-    font-weight: 300;
+    font-family: var(--grotesk);
+    font-weight: 700;
   }
   .galleri__fyll {
     flex: 999 1 0px;
@@ -341,23 +341,25 @@ const filtre = [{slug: 'alle', navn: 'Alle'}, ...k.filter((kat) => bilder.some((
   }
   .lysboks__navn {
     font-family: var(--serif);
-    font-weight: 300;
-    font-optical-sizing: auto;
-    font-size: 34px;
+    font-weight: 400;
+    font-style: italic;
+    font-size: clamp(32px, 2.4vw, 36px);
     line-height: 1.1;
   }
   .lysboks__pos {
-    font-family: var(--sans);
-    font-weight: 300;
+    font-family: var(--grotesk);
+    font-weight: 700;
     font-size: 12px;
-    letter-spacing: 2px;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--mellomgra);
   }
   .lysboks__lenke {
     margin-top: 6px;
-    font-size: 13px;
-    letter-spacing: 2px;
+    font-family: var(--grotesk);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     text-decoration: none;
   }
@@ -372,7 +374,7 @@ const filtre = [{slug: 'alle', navn: 'Alle'}, ...k.filter((kat) => bilder.some((
       display: none;
     }
     .topptekst h1 {
-      font-size: 34px;
+      font-size: 48px;
     }
     .filter {
       position: sticky;

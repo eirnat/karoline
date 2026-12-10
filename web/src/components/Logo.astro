@@ -1,56 +1,48 @@
 ---
 interface Props {
   storrelse?: 'stor' | 'liten'
+  lys?: boolean
 }
-const {storrelse = 'stor'} = Astro.props
+const {storrelse = 'stor', lys = false} = Astro.props
 ---
 
-<a href="/" class={`logo logo--${storrelse}`} aria-label="Fotograf Karoline Rage – til forsiden">
+<a href="/" class:list={['logo', `logo--${storrelse}`, {'logo--lys': lys}]} aria-label="Fotograf Karoline Rage – til forsiden">
+  <span class="logo__over">Foto av</span>
   <span class="logo__navn">karolinerage</span>
-  <span class="logo__under"><span></span>FOTOGRAF<span></span></span>
 </a>
 
 <style>
   .logo {
     display: inline-flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     text-decoration: none;
-    color: var(--svart);
+    color: var(--topp);
+    line-height: 1;
+  }
+  .logo--lys {
+    color: var(--bakgrunn);
+  }
+  .logo__over {
+    font-family: var(--grotesk);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
   }
   .logo__navn {
     font-family: var(--skrift);
     font-weight: 400;
-    font-size: 64px;
-    line-height: 1;
+    font-size: 42px;
+    line-height: 0.85;
     letter-spacing: 0;
-  }
-  .logo__under {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--serif);
-    font-weight: 300;
-    font-optical-sizing: auto;
-    font-size: 11px;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    color: var(--under);
-    margin-top: -2px;
-  }
-  .logo__under span {
-    width: 90px;
-    height: 1px;
-    background: var(--under);
-  }
-  .logo--liten .logo__navn {
-    font-size: 30px;
-  }
-  .logo--liten .logo__under {
-    gap: 8px;
     margin-top: 2px;
   }
-  .logo--liten .logo__under span {
-    width: 28px;
+  .logo--liten .logo__over {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+  }
+  .logo--liten .logo__navn {
+    font-size: 28px;
   }
 </style>
