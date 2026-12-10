@@ -17,9 +17,8 @@
   --serif: 'Playfair Display', Georgia, serif;
   --sans: 'PT Sans', system-ui, sans-serif;
   --grotesk: Helvetica, 'Helvetica Neue', Arial, sans-serif;
-  --skrift: 'Sacramento', cursive;
   --kant: clamp(16px, 5vw, 80px);
-  --mobil-topp: 72px;
+  --mobil-topp: 56px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

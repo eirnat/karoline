@@ -1,6 +1,6 @@
 ---
 import type {Innstillinger, Kategori} from '../lib/typer'
-import {googleAdresse, instagramAdresse} from '../lib/tekst'
+import {instagramAdresse} from '../lib/tekst'
 import Logo from './Logo.astro'
 interface Props {
   innstillinger: Innstillinger
@@ -9,12 +9,11 @@ interface Props {
 const {innstillinger: i, kategorier} = Astro.props
 const aar = new Date().getFullYear()
 const instagram = instagramAdresse(i?.instagram)
-const google = googleAdresse(i?.googleUrl)
 ---
 
 <footer class="bunn">
   <div class="bunn__rad">
-    <Logo />
+    <Logo storrelse="liten" />
     <div class="bunn__kolonner">
       <div>
         <p class="etikett etikett--liten">Kontakt</p>
@@ -25,21 +24,13 @@ const google = googleAdresse(i?.googleUrl)
         </p>
       </div>
       {
-        (instagram || google) && (
+        instagram && (
           <div>
             <p class="etikett etikett--liten">Følg</p>
             <p>
-              {instagram && (
-                <a href={instagram} rel="me">
-                  Instagram
-                </a>
-              )}
-              {instagram && google && <br />}
-              {google && (
-                <a href={google} rel="noopener noreferrer">
-                  Google-profil
-                </a>
-              )}
+              <a href={instagram} rel="me">
+                Instagram
+              </a>
             </p>
           </div>
         )

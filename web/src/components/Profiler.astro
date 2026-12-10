@@ -1,28 +1,20 @@
 ---
 import type {Innstillinger} from '../lib/typer'
-import {googleAdresse, instagramAdresse} from '../lib/tekst'
+import {instagramAdresse} from '../lib/tekst'
 
 interface Props {
   innstillinger: Innstillinger
 }
 const {innstillinger: i} = Astro.props
 const instagram = instagramAdresse(i?.instagram)
-const google = googleAdresse(i?.googleUrl)
 ---
 
 {
-  (instagram || google) && (
+  instagram && (
     <p class="profiler">
-      {instagram && (
-        <a href={instagram} rel="me">
-          Instagram
-        </a>
-      )}
-      {google && (
-        <a href={google} rel="noopener noreferrer">
-          Google-profil
-        </a>
-      )}
+      <a href={instagram} rel="me">
+        Instagram
+      </a>
     </p>
   )
 }

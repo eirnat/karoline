@@ -6,43 +6,25 @@ interface Props {
 const {storrelse = 'stor', lys = false} = Astro.props
 ---
 
-<a href="/" class:list={['logo', `logo--${storrelse}`, {'logo--lys': lys}]} aria-label="Fotograf Karoline Rage – til forsiden">
-  <span class="logo__over">Foto av</span>
-  <span class="logo__navn">karolinerage</span>
+<a href="/" class:list={['logo', `logo--${storrelse}`]} aria-label="Fotograf Karoline Rage – til forsiden">
+  <img src={lys ? '/logo-hvit.png' : '/logo-farge.png'} alt="" width="168" height="43" />
 </a>
 
 <style>
   .logo {
     display: inline-flex;
-    flex-direction: column;
-    align-items: flex-start;
-    text-decoration: none;
-    color: var(--topp);
-    line-height: 1;
+    align-items: center;
+    align-self: flex-start;
+    flex: none;
+    line-height: 0;
   }
-  .logo--lys {
-    color: var(--bakgrunn);
+  .logo img {
+    width: 150px;
+    height: auto;
+    aspect-ratio: 168 / 43;
+    object-fit: contain;
   }
-  .logo__over {
-    font-family: var(--grotesk);
-    font-weight: 700;
-    font-size: 11px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-  }
-  .logo__navn {
-    font-family: var(--skrift);
-    font-weight: 400;
-    font-size: 42px;
-    line-height: 0.85;
-    letter-spacing: 0;
-    margin-top: 2px;
-  }
-  .logo--liten .logo__over {
-    font-size: 9px;
-    letter-spacing: 0.18em;
-  }
-  .logo--liten .logo__navn {
-    font-size: 28px;
+  .logo--liten img {
+    width: 120px;
   }
 </style>
