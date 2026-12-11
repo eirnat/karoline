@@ -2,7 +2,7 @@
 import type {Faq, Innstillinger, Kategori} from './typer'
 import {googleAdresse, instagramAdresse, utenPlassholder} from './tekst'
 
-export function bedrift(i: Innstillinger, site: URL, bilde?: string) {
+export function bedrift(i: Innstillinger, site: URL, bilde?: string, pris?: string) {
   const bedriftId = new URL('/#bedrift', site).href
   const personId = new URL('/#karoline', site).href
   const samme = [instagramAdresse(i?.instagram), googleAdresse(i?.googleUrl)].filter(Boolean)
@@ -21,7 +21,7 @@ export function bedrift(i: Innstillinger, site: URL, bilde?: string) {
         telephone: utenPlassholder(i?.telefon) || undefined,
         areaServed: i?.omrader?.map((o) => ({'@type': o === 'Norge' ? 'Country' : 'AdministrativeArea', name: o})),
         address: i?.poststed ? {'@type': 'PostalAddress', addressLocality: i.poststed, addressCountry: 'NO'} : undefined,
-        priceRange: '40000 NOK',
+        priceRange: utenPlassholder(pris) || undefined,
         logo: new URL('/favicon.svg', site).href,
         sameAs: samme.length ? samme : undefined,
         hasMap: kart || undefined,

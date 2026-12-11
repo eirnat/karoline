@@ -73,7 +73,7 @@ const andre = alleKategorier.filter((k) => k.slug !== 'bryllup')
 const sisteBryllup = alle.filter((s) => s.kategori.slug === 'bryllup').slice(0, 3)
 const kategoriBilde = (k: (typeof alleKategorier)[number]) => (harBilde(k.bilde ?? null) ? k.bilde : k.reservebilde)
 
-const schema = [bedrift(i, Astro.site!, harBilde(karusell[0]?.bilde) ? bildeUrl(karusell[0].bilde, 1200) : undefined), faqSide(faq)].filter(Boolean) as object[]
+const schema = [bedrift(i, Astro.site!, harBilde(karusell[0]?.bilde) ? bildeUrl(karusell[0].bilde, 1200) : undefined, bryllup?.prisFra), faqSide(faq)].filter(Boolean) as object[]
 ---
 
 <Base aktiv="hjem" schema={schema}>

@@ -2,6 +2,7 @@
 // Cloudflare leser filen automatisk. Gamle adresser legges inn i feltet «Gammel adresse» i Sanity.
 import {existsSync, writeFileSync} from 'node:fs'
 import {createClient} from '@sanity/client'
+import {normaliserGammelAdresse} from '../../studio/lib/gammelAdresse.mjs'
 
 if (existsSync('.env')) process.loadEnvFile('.env')
 
@@ -23,8 +24,12 @@ if (process.env.DEMO !== '1') {
     `*[_type == "story" && defined(gammelAdresse) && defined(slug.current)]{gammelAdresse, "ny": "/" + kategori->slug.current + "/" + slug.current}`,
   )
   for (const {gammelAdresse, ny} of gamle) {
-    const fra = gammelAdresse.trim().replace(/\/$/, '')
-    if (fra && fra !== ny) linjer.push(`${fra}  ${ny}  301`)
+    const fra = normaliserGammelAdresse(gammelAdresse)
+    if (!fra) {
+      console.warn(`redirects: hoppet over «${String(gammelAdresse).slice(0, 80)}»`)
+      continue
+    }
+    if (fra !== ny) linjer.push(`${fra}  ${ny}  301`)
   }
 }
 

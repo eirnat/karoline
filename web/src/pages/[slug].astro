@@ -1,6 +1,5 @@
 ---
 // Tjenestesider (/bryllup, /familie, /kjaerestebilder, /ansattbilder) og vanlige sider (/om, /kontakt, /priser).
-import {toHTML} from '@portabletext/to-html'
 import Base from '../layouts/Base.astro'
 import Bilde from '../components/Bilde.astro'
 import StoryKort from '../components/StoryKort.astro'
@@ -10,6 +9,7 @@ import Kontaktskjema from '../components/Kontaktskjema.astro'
 import Profiler from '../components/Profiler.astro'
 import {innstillinger, kategorier, sider, stories, faqKategori, type Side} from '../lib/data'
 import {faqSide, kontaktSide, profilSide, tjeneste} from '../lib/schema'
+import {tekstTilHtml} from '../lib/riktekst'
 import {kortTekst, utenPlassholder} from '../lib/tekst'
 import {harBilde} from '../lib/bilde'
 import type {Kategori} from '../lib/typer'
@@ -40,7 +40,7 @@ const alleKategorier = await kategorier()
 const oppdrag = kategori ? (await stories()).filter((s) => s.kategori.slug === kategori.slug) : []
 const faq = kategori ? await faqKategori(kategori._id) : []
 const erBryllup = kategori?.slug === 'bryllup'
-const tekstHtml = (kategori?.tekst || side?.tekst) ? toHTML((kategori?.tekst || side?.tekst) as never) : ''
+const tekstHtml = tekstTilHtml(kategori?.tekst || side?.tekst)
 const ingress = kategori
   ? kategori.ingress || [kategori.kortTekst, utenPlassholder(kategori.prisFra)].filter(Boolean).join(' ')
   : side?.ingress || (side?.slug === 'om' ? i?.omTekst : undefined)
@@ -178,6 +178,22 @@ const schema = kategori
   .brodtekst :global(h2) {
     font-size: 34px;
     margin: 1.6em 0 0.6em;
+  }
+  .brodtekst :global(.brodtekst__bilde) {
+    margin: 1.6em 0 1.8em;
+  }
+  .brodtekst :global(.brodtekst__ramme) {
+    background-size: cover;
+    background-position: center;
+  }
+  .brodtekst :global(.brodtekst__ramme img) {
+    width: 100%;
+    height: auto;
+  }
+  .brodtekst :global(figcaption) {
+    margin-top: 12px;
+    text-align: center;
+    color: var(--mellomgra);
   }
   .pakker {
     display: grid;

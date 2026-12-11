@@ -1,5 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {HeartIcon} from '@sanity/icons/Heart'
+import {gammelAdresseFeil} from '../lib/gammelAdresse.mjs'
 import {norskSlug} from '../lib/slug'
 import {apiVersion} from '../env'
 import {BilderInput} from '../components/BilderInput'
@@ -157,10 +158,9 @@ export const story = defineType({
       title: 'Gammel adresse',
       type: 'string',
       description:
-        'Adressen bryllupet hadde på den gamle siden, for eksempel /post/lyra-og-stian. Besøkende sendes videre automatisk.',
+        'Adressen bryllupet hadde på den gamle siden, for eksempel /post/lyra-og-stian. Besøkende sendes videre automatisk. Bare én slik sti, uten mellomrom.',
       group: 'detaljer',
-      validation: (rule) =>
-        rule.custom((v) => (!v || v.startsWith('/') ? true : 'Må starte med /')),
+      validation: (rule) => rule.custom((v) => gammelAdresseFeil(v) || true),
     }),
     defineField({name: 'seo', type: 'seo', group: 'detaljer'}),
   ],
