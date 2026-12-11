@@ -4,6 +4,7 @@ export type Bilde = {
   bildetekst?: string
   favoritt?: boolean
   forside?: boolean
+  forsidePlass?: number
   kategori?: {navn: string; slug: string}
   asset?: {_ref: string}
   crop?: unknown

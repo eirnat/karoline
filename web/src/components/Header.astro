@@ -72,6 +72,9 @@ const MENY = [
   .topp :focus-visible {
     outline-color: var(--bakgrunn);
   }
+  .topp :global(.logo) {
+    align-self: center;
+  }
   .topp__pc {
     display: flex;
     align-items: center;
@@ -95,14 +98,14 @@ const MENY = [
     text-transform: uppercase;
     text-decoration: none;
     color: var(--bakgrunn);
-    border-bottom: 1px solid transparent;
+    border-bottom: 2px solid transparent;
   }
   .meny a[aria-current='page'],
   .meny a:hover,
   .mobilmeny a[aria-current='page'],
   .mobilmeny a:hover {
     color: var(--bakgrunn);
-    border-bottom-color: var(--bakgrunn);
+    border-bottom-color: var(--merke);
   }
   .topp__mobil,
   .mobilmeny {

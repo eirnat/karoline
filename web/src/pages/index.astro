@@ -18,10 +18,12 @@ const utvalg = await forsideBilder()
 const faq = await faqForside()
 const omtale = await omtaleForside()
 
-// Karusellen: bilder huket av for forsiden. Løse bilder først, deretter oppdrag.
-// Forsidebildet på oppdrag med «i karusell» kommer i tillegg. Uten noen avkrysning
-// brukes de gamle forsidebildene, maks 8.
+// Karusellen: bilder huket av for forsiden. Uten en lagret rekkefølge kommer
+// løse bilder først, deretter oppdrag med nyeste dato, og til slutt forsidebildet
+// på oppdrag med «i karusell». Tall fra Studio («Rekkefølge på forsiden») går foran.
+// Uten noen avkrysning brukes de gamle forsidebildene, maks 8.
 type Lysbilde = {bilde: Bilde; alt: string}
+type Kandidat = {bilde: NonNullable<Bilde>; alt: string; reserve: number; omslag: boolean}
 const nokkel = (b: NonNullable<Bilde>) => b.asset?._ref || b._key || b.alt || ''
 const sett = new Set<string>()
 const merkede: Lysbilde[] = []
@@ -35,20 +37,28 @@ function leggTil(bilde: Bilde, alt: string, kreverFil: boolean) {
   merkede.push({bilde, alt: bilde.alt || alt})
 }
 
-const kandidater: {bilde: Bilde; alt: string}[] = [
-  ...(utvalg?.lose ?? []).map((bilde) => ({bilde, alt: 'Utvalgt bilde'})),
-  ...(utvalg?.oppdrag ?? []).flatMap((s) =>
-    (s.bilder ?? []).map((bilde) => ({bilde, alt: [s.navn, s.sted].filter(Boolean).join(' – ')})),
-  ),
-]
+const kandidater: Kandidat[] = []
+let reserve = 0
+function leggKandidat(bilde: Bilde, alt: string, omslag: boolean) {
+  if (!bilde) return
+  kandidater.push({bilde, alt, reserve: reserve++, omslag})
+}
+for (const bilde of utvalg?.lose ?? []) leggKandidat(bilde, 'Utvalgt bilde', false)
+for (const s of utvalg?.oppdrag ?? []) {
+  const alt = [s.navn, s.sted].filter(Boolean).join(' – ')
+  for (const bilde of s.bilder ?? []) leggKandidat(bilde, alt, false)
+}
 const harFil = kandidater.some((x) => harBilde(x.bilde))
-for (const x of kandidater) leggTil(x.bilde, x.alt, harFil)
 
 let karusell: Lysbilde[]
-if (merkede.length) {
+if (kandidater.length) {
   for (const s of alle) {
-    if (s.iKarusell) leggTil(s.forsidebilde ?? null, `${s.navn} – ${s.sted ?? ''}`, true)
+    if (s.iKarusell) leggKandidat(s.forsidebilde ?? null, `${s.navn} – ${s.sted ?? ''}`, true)
   }
+  const medPlass = kandidater.filter((k) => typeof k.bilde.forsidePlass === 'number')
+  const utenPlass = kandidater.filter((k) => typeof k.bilde.forsidePlass !== 'number')
+  medPlass.sort((a, b) => a.bilde.forsidePlass! - b.bilde.forsidePlass! || a.reserve - b.reserve)
+  for (const x of [...medPlass, ...utenPlass]) leggTil(x.bilde, x.alt, x.omslag || harFil)
   karusell = merkede
 } else {
   const valgte = alle.filter((s) => s.iKarusell && harBilde(s.forsidebilde ?? null))

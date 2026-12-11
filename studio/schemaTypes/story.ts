@@ -114,7 +114,7 @@ export const story = defineType({
       name: 'iKarusell',
       title: 'Vis forsidebildet i karusellen på forsiden',
       type: 'boolean',
-      description: 'Viser forsidebildet over. Enkeltbilder i listen under kan også hukes av for forsiden.',
+      description: 'Viser forsidebildet over. Enkeltbilder i listen under kan også hukes av for forsiden. Rekkefølgen styres under «Rekkefølge på forsiden».',
       initialValue: false,
       group: 'innhold',
     }),

@@ -47,20 +47,21 @@ const stories = [
   s('birgitte-og-torjus', 'Birgitte & Torjus', 'Lysefjorden', '2025-09-20', '', kat.tur),
 ]
 
-const b = (alt: string, ar: number, favoritt = true, bildetekst = '', forside = false) => ({
+const b = (alt: string, ar: number, favoritt = true, bildetekst = '', forside = false, forsidePlass?: number) => ({
   _key: alt.slice(0, 16),
   alt,
   favoritt,
   forside,
+  forsidePlass,
   bildetekst,
   dim: {width: 1000 * ar, height: 1000, aspectRatio: ar},
 })
 
 const lyraBilder = [
-  b('Skiltet til Solstua ved en skogsvei', 1.5, true, '', true),
+  b('Skiltet til Solstua ved en skogsvei', 1.5, true, '', true, 3),
   b('Bruden gjør seg klar ved vinduet', 0.8, false),
   b('Brudgommen venter ved alteret i skogen', 0.8, false),
-  b('Vielse i skogen med gjester på stoler', 1.5, true, 'Vielsen i skogen bak Solstua', true),
+  b('Vielse i skogen med gjester på stoler', 1.5, true, 'Vielsen i skogen bak Solstua', true, 4),
   b('Brudebukett i nærbilde', 0.8, false),
   b('Gjester som ler under talene', 0.8, false),
   b('Hendene til brudeparet med ringene', 0.8, false),
@@ -77,7 +78,7 @@ const galleriRad = (st: (typeof stories)[number], bilder: ReturnType<typeof b>[]
 
 const galleri = [
   galleriRad(stories[0], lyraBilder.filter((x) => x.favoritt)),
-  galleriRad(stories[1], [b('Brudepar ved fjorden i Bremanger', 0.667, true, '', true), b('Gjester kaster ris over brudeparet', 1.5)]),
+  galleriRad(stories[1], [b('Brudepar ved fjorden i Bremanger', 0.667, true, '', true, 5), b('Gjester kaster ris over brudeparet', 1.5)]),
   galleriRad(stories[8], [b('Familie leker i fjæra', 1.5), b('Mor og barn i skogen', 0.8)]),
   galleriRad(stories[2], [b('Brudepar i kveldslys i Sandnes', 1.5), b('Ringene i nærbilde', 0.8)]),
   galleriRad(stories[9], [b('Kjærestepar på tur i lyngen', 0.667), b('Par på fjelltopp i solnedgang', 1.5)]),
@@ -91,8 +92,8 @@ const galleri = [
 const loseBilder = [
   {...b('Portrett mot havet i kveldslys', 0.8, true, 'Portrett mot havet'), kategori: {navn: kat.bryllup.navn, slug: kat.bryllup.slug}},
   b('Detalj av en bukett på et bord', 1.5, true),
-  {...b('Slør i vinden på stranden', 0.667, false, 'Slør i vinden', true), kategori: {navn: kat.familie.navn, slug: kat.familie.slug}},
-  b('Par på en brygge i blåtimen', 1.5, true, 'På brygga', true),
+  {...b('Slør i vinden på stranden', 0.667, false, 'Slør i vinden', true, 1), kategori: {navn: kat.familie.navn, slug: kat.familie.slug}},
+  b('Par på en brygge i blåtimen', 1.5, true, 'På brygga', true, 2),
 ]
 
 const faq = [

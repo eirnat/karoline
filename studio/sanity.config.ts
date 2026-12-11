@@ -1,11 +1,13 @@
 import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
 import {nbNOLocale} from '@sanity/locale-nb-no'
+import {assist} from '@sanity/assist'
 import {schemaTypes} from './schemaTypes'
 import {structure, defaultDocumentNode} from './structure'
 import {theme} from './theme'
 import {projectId, dataset} from './env'
 import {Logo} from './components/Logo'
+import {useFeltHandlinger} from './assist/feltHandlinger'
 
 const SINGLETONS = new Set(['siteSettings', 'loseBilder'])
 
@@ -19,6 +21,12 @@ export default defineConfig({
   plugins: [
     structureTool({structure, defaultDocumentNode}),
     nbNOLocale(),
+    assist({
+      fieldActions: {
+        title: 'Bildebeskrivelse',
+        useFieldActions: useFeltHandlinger,
+      },
+    }),
   ],
   schema: {
     types: schemaTypes,

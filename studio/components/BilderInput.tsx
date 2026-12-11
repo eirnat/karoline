@@ -1,12 +1,25 @@
 import {useCallback, useEffect, useMemo, useState} from 'react'
-import {set, unset, useDataset, useProjectId, type ArrayOfObjectsInputProps} from 'sanity'
+import {
+  getDraftId,
+  set,
+  unset,
+  useClient,
+  useDataset,
+  useFormValue,
+  useProjectId,
+  useWorkspaceSchemaId,
+  type ArrayOfObjectsInputProps,
+} from 'sanity'
 import {Badge, Box, Button, Card, Checkbox, Flex, Stack, Text, TextInput} from '@sanity/ui'
+import {useToast} from '@sanity/ui/toast'
 import {StarFilledIcon} from '@sanity/icons/StarFilled'
 import {StarIcon} from '@sanity/icons/Star'
 import {HomeIcon} from '@sanity/icons/Home'
 import {ThLargeIcon} from '@sanity/icons/ThLarge'
 import {ThListIcon} from '@sanity/icons/ThList'
 import {CropIcon} from '@sanity/icons/Crop'
+import {SparklesIcon} from '@sanity/icons/Sparkles'
+import {feilmelding, foreslaaBeskrivelser, stiTilBilde} from '../lib/bildebeskrivelse'
 
 // Hurtigredigering av bildetekster: bytt mellom Sanitys vanlige rutenett og en liste
 // der beskrivelse, bildetekst, galleri og forside kan settes uten å åpne hvert bilde.
@@ -45,9 +58,15 @@ export function BilderInput(props: ArrayOfObjectsInputProps) {
   const bilder = (value || []) as Bilde[]
   const projectId = useProjectId()
   const dataset = useDataset()
+  const schemaId = useWorkspaceSchemaId()
+  const dokumentId = useFormValue(['_id'])
+  const client = useClient({apiVersion: 'vX'})
+  const toast = useToast()
 
   const [modus, setModus] = useState<'rutenett' | 'liste'>('rutenett')
   const [bareMangler, setBareMangler] = useState(false)
+  const [jobber, setJobber] = useState<string | null>(null)
+  const [fremdrift, setFremdrift] = useState<{ferdig: number; totalt: number} | null>(null)
   useEffect(() => setModus(lesModus()), [])
 
   const velgModus = useCallback((m: 'rutenett' | 'liste') => {
@@ -72,10 +91,68 @@ export function BilderInput(props: ArrayOfObjectsInputProps) {
   )
 
   const byttValg = useCallback(
-    (key: string, felt: 'favoritt' | 'forside', naa: boolean | undefined) =>
-      onChange(set(!naa, [{_key: key}, felt])),
+    (key: string, felt: 'favoritt' | 'forside', naa: boolean | undefined) => {
+      // Tar bildet av forsiden: plassen fjernes, så det havner bakerst hvis det hukes av igjen.
+      if (felt === 'forside' && naa) {
+        onChange([set(false, [{_key: key}, 'forside']), unset([{_key: key}, 'forsidePlass'])])
+        return
+      }
+      onChange(set(!naa, [{_key: key}, felt]))
+    },
     [onChange],
   )
+
+  const foreslaa = useCallback(
+    async (maal: {path: ReturnType<typeof stiTilBilde>}[], merke: string) => {
+      const id = typeof dokumentId === 'string' ? getDraftId(dokumentId) : ''
+      if (!id) {
+        toast.push({status: 'error', title: 'Bildet er ikke lagret ennå'})
+        return
+      }
+      setJobber(merke)
+      setFremdrift({ferdig: 0, totalt: maal.length})
+      let skrevet = 0
+      try {
+        await foreslaaBeskrivelser(client, {
+          schemaId,
+          documentId: id,
+          maal,
+          onFremdrift: (ferdig, totalt) => {
+            skrevet = ferdig
+            setFremdrift({ferdig, totalt})
+          },
+        })
+        toast.push({
+          status: 'success',
+          title: maal.length === 1 ? 'La inn én beskrivelse' : `La inn ${maal.length} beskrivelser`,
+        })
+      } catch (feil) {
+        const ekstra = skrevet > 0 ? ` ${skrevet} ble skrevet før feilen.` : ''
+        toast.push({
+          status: 'error',
+          title: 'Kunne ikke foreslå beskrivelse',
+          description: `${feilmelding(feil)}${ekstra}`,
+        })
+      } finally {
+        setJobber(null)
+        setFremdrift(null)
+      }
+    },
+    [client, dokumentId, schemaId, toast],
+  )
+
+  const foreslaaEn = useCallback(
+    (key: string) => foreslaa([{path: stiTilBilde(path, key)}], key),
+    [foreslaa, path],
+  )
+
+  const foreslaaManglende = useCallback(() => {
+    const maal = bilder
+      .filter((b) => b.asset && !b.alt?.trim())
+      .map((b) => ({path: stiTilBilde(path, b._key)}))
+    if (maal.length === 0) return
+    return foreslaa(maal, 'alle')
+  }, [bilder, foreslaa, path])
 
   const synlige = useMemo(
     () =>
@@ -106,6 +183,23 @@ export function BilderInput(props: ArrayOfObjectsInputProps) {
             <Badge tone="positive" padding={2}>
               Alle bildene har beskrivelse
             </Badge>
+          ) : null}
+          {antallMangler > 0 ? (
+            <Button
+              icon={SparklesIcon}
+              text={
+                jobber === 'alle' && fremdrift
+                  ? `${fremdrift.ferdig} av ${fremdrift.totalt}`
+                  : 'Foreslå beskrivelser'
+              }
+              mode="ghost"
+              tone="primary"
+              fontSize={1}
+              padding={2}
+              disabled={Boolean(readOnly) || jobber !== null}
+              loading={jobber === 'alle'}
+              onClick={() => void foreslaaManglende()}
+            />
           ) : null}
         </Flex>
         <Flex gap={1}>
@@ -158,16 +252,19 @@ export function BilderInput(props: ArrayOfObjectsInputProps) {
                   nr={nr}
                   miniatyr={miniatyrUrl(b.asset?._ref, projectId, dataset)}
                   readOnly={Boolean(readOnly)}
+                  foreslaar={jobber === b._key}
+                  kanForeslaa={jobber === null}
                   onSkriv={skrivFelt}
                   onValg={byttValg}
+                  onForeslaa={() => void foreslaaEn(b._key)}
                   onFokus={() => onItemOpen([...path, {_key: b._key}])}
                 />
               ))
             )}
           </Card>
           <Text size={1} muted>
-            Skriv rett i feltene – Tab hopper til neste. Teksten lagres når du går ut av feltet. Bytt til
-            Rutenett for å laste opp flere bilder eller endre rekkefølgen.
+            Skriv rett i feltene – Tab hopper til neste. Teksten lagres når du går ut av feltet. «Foreslå»
+            skriver et utkast på norsk som du kan rette. Bytt til Rutenett for å laste opp flere bilder.
           </Text>
         </Stack>
       )}
@@ -180,12 +277,26 @@ type RadProps = {
   nr: number
   miniatyr: string | null
   readOnly: boolean
+  foreslaar: boolean
+  kanForeslaa: boolean
   onSkriv: (key: string, felt: 'alt' | 'bildetekst', tekst: string) => void
   onValg: (key: string, felt: 'favoritt' | 'forside', naa: boolean | undefined) => void
+  onForeslaa: () => void
   onFokus: () => void
 }
 
-function BildeRad({bilde, nr, miniatyr, readOnly, onSkriv, onValg, onFokus}: RadProps) {
+function BildeRad({
+  bilde,
+  nr,
+  miniatyr,
+  readOnly,
+  foreslaar,
+  kanForeslaa,
+  onSkriv,
+  onValg,
+  onForeslaa,
+  onFokus,
+}: RadProps) {
   const [alt, setAlt] = useState(bilde.alt || '')
   const [tekst, setTekst] = useState(bilde.bildetekst || '')
 
@@ -221,16 +332,32 @@ function BildeRad({bilde, nr, miniatyr, readOnly, onSkriv, onValg, onFokus}: Rad
         {nr}
       </Text>
       <Stack gap={1}>
-        <TextInput
-          value={alt}
-          placeholder="Hva viser bildet? Én setning."
-          aria-label={`Bildebeskrivelse for bilde ${nr}`}
-          readOnly={readOnly}
-          onChange={(e) => setAlt(e.currentTarget.value)}
-          onBlur={() => alt !== (bilde.alt || '') && onSkriv(bilde._key, 'alt', alt)}
-          onKeyDown={(e) => e.key === 'Enter' && onSkriv(bilde._key, 'alt', alt)}
-          fontSize={1}
-        />
+        <Flex gap={1} align="center">
+          <Box flex={1}>
+            <TextInput
+              value={alt}
+              placeholder="Hva viser bildet? Én setning."
+              aria-label={`Bildebeskrivelse for bilde ${nr}`}
+              readOnly={readOnly}
+              onChange={(e) => setAlt(e.currentTarget.value)}
+              onBlur={() => alt !== (bilde.alt || '') && onSkriv(bilde._key, 'alt', alt)}
+              onKeyDown={(e) => e.key === 'Enter' && onSkriv(bilde._key, 'alt', alt)}
+              fontSize={1}
+            />
+          </Box>
+          {bilde.asset ? (
+            <Button
+              icon={SparklesIcon}
+              text="Foreslå"
+              mode="bleed"
+              fontSize={1}
+              padding={2}
+              loading={foreslaar}
+              disabled={readOnly || !kanForeslaa}
+              onClick={onForeslaa}
+            />
+          ) : null}
+        </Flex>
         {mangler ? (
           <Text size={0} style={{color: '#7A4300'}}>
             Mangler beskrivelse

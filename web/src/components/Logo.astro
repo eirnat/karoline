@@ -13,18 +13,26 @@ const {storrelse = 'stor', lys = false} = Astro.props
 <style>
   .logo {
     display: inline-flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     align-self: flex-start;
     flex: none;
+    width: 150px;
     line-height: 0;
   }
+  .logo::after {
+    content: '';
+    height: 2px;
+    margin-top: 8px;
+    background: var(--merke);
+  }
   .logo img {
-    width: 150px;
+    width: 100%;
     height: auto;
     aspect-ratio: 168 / 43;
     object-fit: contain;
   }
-  .logo--liten img {
+  .logo--liten {
     width: 120px;
   }
 </style>

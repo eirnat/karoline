@@ -14,7 +14,7 @@ export const bilde = defineType({
       title: 'Bildebeskrivelse',
       type: 'string',
       description:
-        'Én setning om hva bildet viser. Leses av Google, KI-tjenester og skjermlesere – vises ikke på siden.',
+        'Én setning på norsk om hva bildet viser. Leses av Google, KI-tjenester og skjermlesere – vises ikke på siden. «Foreslå» lager et utkast du kan rette.',
       validation: (rule) => rule.required().warning('Mangler bildebeskrivelse'),
     }),
     defineField({
@@ -33,10 +33,18 @@ export const bilde = defineType({
       name: 'forside',
       title: 'Vis på forsiden',
       type: 'boolean',
-      description: 'Vises i karusellen øverst på forsiden. Vanligvis færre bilder her enn i galleriet.',
+      description:
+        'Vises i karusellen øverst på forsiden. Rekkefølgen styrer du under «Rekkefølge på forsiden».',
       initialValue: false,
       // Forsidebildet på oppdraget styres av «Vis i karusellen», ikke dette feltet.
       hidden: ({path}) => path[0] === 'forsidebilde',
+    }),
+    defineField({
+      name: 'forsidePlass',
+      title: 'Plass på forsiden',
+      type: 'number',
+      hidden: true,
+      description: 'Settes fra Rekkefølge på forsiden. Lavere tall vises først.',
     }),
     defineField({
       name: 'kategori',

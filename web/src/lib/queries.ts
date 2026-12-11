@@ -2,7 +2,7 @@
 
 // Felles projeksjon for ett bilde: nok til å lage URL-er med fokuspunkt og riktig format.
 const BILDE = `{
-  _key, alt, bildetekst, favoritt, forside, crop, hotspot, asset,
+  _key, alt, bildetekst, favoritt, forside, forsidePlass, crop, hotspot, asset,
   "dim": asset->metadata.dimensions,
   "lqip": asset->metadata.lqip
 }`
