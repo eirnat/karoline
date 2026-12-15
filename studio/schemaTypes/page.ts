@@ -28,6 +28,7 @@ export const page = defineType({
           styles: [
             {title: 'Normal', value: 'normal'},
             {title: 'Overskrift', value: 'h2'},
+            {title: 'Sitat', value: 'blockquote'},
           ],
         }),
         defineArrayMember({type: 'bilde'}),

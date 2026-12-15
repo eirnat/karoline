@@ -68,6 +68,7 @@ function reneSporsmal(liste: Faq[]) {
 export const faqForside = async () => reneSporsmal(await q<Faq[]>(Q.FAQ_FORSIDE))
 export const faqKategori = async (kategoriId: string) => reneSporsmal(await q<Faq[]>(Q.FAQ_KATEGORI, {kategoriId}))
 export const omtaleForside = () => q<Omtale>(Q.OMTALE_FORSIDE)
+export const omtalerOm = () => q<NonNullable<Omtale>[]>(Q.OMTALER_OM)
 export const sider = () => q<Side[]>(Q.SIDER)
 
 export async function story(slug: string): Promise<StoryFull | null> {

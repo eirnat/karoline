@@ -122,8 +122,13 @@ const innstillinger = {
   seoTittel: 'Bryllupsfotograf Karoline Rage – Rogaland og Vestlandet',
 }
 
+const omtalerDemo = [
+  {sitat: '[Sitat fra et brudepar – for eksempel hva de følte da de så bildene for første gang.]', navn: '[Navn & navn]', sted: '[Sted]', forsiden: true, omSiden: true},
+  {sitat: '[Et annet sitat, om hvordan dagen føltes.]', navn: '[Navn & navn]', sted: '[Et annet sted]', forsiden: false, omSiden: true},
+]
+
 const sider = [
-  {tittel: 'Om Karoline', slug: 'om', ingress: innstillinger.omTekst},
+  {tittel: 'Om Karoline', slug: 'om'},
   {tittel: 'Kontakt', slug: 'kontakt', ingress: 'Fortell meg om dere og det dere ønsker dere – sted, dato og stemning. Jeg leser alt og svarer så fort jeg kan.'},
 ]
 
@@ -151,7 +156,9 @@ export function demoSvar(query: string, params: Record<string, unknown>): unknow
     case Q.FAQ_KATEGORI:
       return params.kategoriId === 'kategori-bryllup' ? faq : []
     case Q.OMTALE_FORSIDE:
-      return {sitat: '[Sitat fra et brudepar – for eksempel hva de følte da de så bildene for første gang.]', navn: '[Navn & navn]', sted: '[Sted]'}
+      return omtalerDemo.find((o) => o.forsiden) ?? null
+    case Q.OMTALER_OM:
+      return omtalerDemo.filter((o) => o.omSiden)
     case Q.SIDER:
       return sider
     case Q.STORY: {

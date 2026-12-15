@@ -71,6 +71,8 @@ export const FAQ_KATEGORI = `*[_type == "faq" && $kategoriId in kategorier[]._re
 
 export const OMTALE_FORSIDE = `*[_type == "testimonial" && forsiden == true][0]{sitat, navn, sted}`
 
+export const OMTALER_OM = `*[_type == "testimonial" && omSiden == true]{sitat, navn, sted}`
+
 export const SIDER = `*[_type == "page" && defined(slug.current)]{
   tittel, "slug": slug.current, ingress,
   tekst[]{

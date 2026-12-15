@@ -7,7 +7,9 @@ import Faq from '../components/Faq.astro'
 import Kontaktfelt from '../components/Kontaktfelt.astro'
 import Kontaktskjema from '../components/Kontaktskjema.astro'
 import Profiler from '../components/Profiler.astro'
-import {innstillinger, kategorier, sider, stories, faqKategori, type Side} from '../lib/data'
+import OmMeg from '../components/OmMeg.astro'
+import {innstillinger, kategorier, sider, stories, faqKategori, omtalerOm, type Side} from '../lib/data'
+import {om} from '../lib/om'
 import {faqSide, kontaktSide, profilSide, tjeneste} from '../lib/schema'
 import {tekstTilHtml} from '../lib/riktekst'
 import {kortTekst, utenPlassholder} from '../lib/tekst'
@@ -41,10 +43,12 @@ const oppdrag = kategori ? (await stories()).filter((s) => s.kategori.slug === k
 const faq = kategori ? await faqKategori(kategori._id) : []
 const erBryllup = kategori?.slug === 'bryllup'
 const tekstHtml = tekstTilHtml(kategori?.tekst || side?.tekst)
+const erOm = side?.slug === 'om'
+const erKontakt = side?.slug === 'kontakt'
 const ingress = kategori
   ? kategori.ingress || [kategori.kortTekst, utenPlassholder(kategori.prisFra)].filter(Boolean).join(' ')
-  : side?.ingress || (side?.slug === 'om' ? i?.omTekst : undefined)
-const erKontakt = side?.slug === 'kontakt'
+  : side?.ingress
+const omtaler = erOm ? ((await omtalerOm()) ?? []).filter((o) => o?.sitat) : []
 const kontaktBilde = erKontakt
   ? harBilde(i?.kontaktBilde ?? null)
     ? i!.kontaktBilde
@@ -67,10 +71,17 @@ const schema = kategori
 <Base
   aktiv={aktiv}
   tittel={(kategori ?? side)?.seo?.tittel || (kategori ? `${kategori.navn} – fotograf i Rogaland og på Vestlandet` : tittel)}
-  beskrivelse={(kategori ?? side)?.seo?.beskrivelse || kortTekst(erKontakt ? kontaktInnledning.join(' ') : ingress || '')}
+  beskrivelse={(kategori ?? side)?.seo?.beskrivelse || kortTekst(erKontakt ? kontaktInnledning.join(' ') : erOm ? side?.ingress || om.intro[0] : ingress || '')}
   delingsbilde={kategori?.bilde ?? side?.bilde}
   schema={schema}
 >
+  {
+    erOm && <OmMeg bilde={side?.bilde} ingress={side?.ingress} metodeHtml={tekstHtml} omtaler={omtaler} />
+  }
+
+  {
+    !erOm && (
+      <>
   <section class="topptekst">
     <h1>{tittel}</h1>
     <span class="strek strek--tett"></span>
@@ -144,10 +155,13 @@ const schema = kategori
       </div>
     </section>
   )}
+      </>
+    )
+  }
 
   <Faq sporsmal={faq} />
 
-  {!erKontakt && <Kontaktfelt overskrift={erBryllup ? i?.kontaktOverskrift : 'Lyst på bilder?'} tekst={erBryllup ? i?.kontaktTekst : 'Fortell meg litt om hvem dere er og hva dere ønsker dere, så finner vi et sted og en dag sammen.'} />}
+  {!erKontakt && <Kontaktfelt overskrift={erOm ? 'La oss bli bedre kjent!' : erBryllup ? i?.kontaktOverskrift : 'Lyst på bilder?'} tekst={erOm ? om.avslutning : erBryllup ? i?.kontaktTekst : 'Fortell meg litt om hvem dere er og hva dere ønsker dere, så finner vi et sted og en dag sammen.'} />}
 </Base>
 
 <style>
@@ -178,6 +192,13 @@ const schema = kategori
   .brodtekst :global(h2) {
     font-size: 34px;
     margin: 1.6em 0 0.6em;
+  }
+  .brodtekst :global(blockquote) {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(28px, 3vw, 36px);
+    line-height: 1.25;
+    margin: 0 0 1.2em;
   }
   .brodtekst :global(.brodtekst__bilde) {
     margin: 1.6em 0 1.8em;
