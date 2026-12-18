@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro'
 import Bilde from '../../components/Bilde.astro'
 import Kontaktfelt from '../../components/Kontaktfelt.astro'
 import {stories, story as hentStory, innstillinger} from '../../lib/data'
-import {bildeUrl, harBilde} from '../../lib/bilde'
+import {bildeUrl, harBilde, visningsforhold} from '../../lib/bilde'
 import {kortTekst, manedAar, sesong, storyUrl, typeKort, typeTekst, utenPlassholder} from '../../lib/tekst'
 import {brodsmuler} from '../../lib/schema'
 import type {Bilde as BildeT} from '../../lib/typer'
@@ -47,19 +47,28 @@ const fakta = [
   ['Sesong', sesong(s.dato)],
 ].filter(([, v]) => v) as [string, string][]
 
-// Bildemønsteret fra skissen: én bred, to stående, én midtstilt, tre stående – og så på nytt
-const MONSTER = [
-  {antall: 1, type: 'bred'},
-  {antall: 2, type: 'par'},
-  {antall: 1, type: 'midt'},
-  {antall: 3, type: 'tre'},
-] as const
+// Rader der hele bildet er med. Summen av bredde/høyde ligger rundt 3,1,
+// så to liggende eller tre–fire stående deler en rad og får samme høyde.
+const RAD_TAK = 3.45
+const MAKS_I_RAD = 4
 const bilder = (s.bilder || []).filter(Boolean) as NonNullable<BildeT>[]
-const grupper: {type: (typeof MONSTER)[number]['type']; bilder: NonNullable<BildeT>[]; start: number}[] = []
-for (let n = 0, m = 0; n < bilder.length; m++) {
-  const steg = MONSTER[m % MONSTER.length]
-  grupper.push({type: steg.type, bilder: bilder.slice(n, n + steg.antall), start: n})
-  n += steg.antall
+const rader: {bilder: NonNullable<BildeT>[]; start: number}[] = []
+{
+  let current: NonNullable<BildeT>[] = []
+  let sum = 0
+  let start = 0
+  bilder.forEach((b, n) => {
+    const ar = visningsforhold(b)
+    if (current.length > 0 && (current.length >= MAKS_I_RAD || sum + ar > RAD_TAK)) {
+      rader.push({bilder: current, start})
+      current = []
+      sum = 0
+      start = n
+    }
+    current.push(b)
+    sum += ar
+  })
+  if (current.length) rader.push({bilder: current, start})
 }
 
 const forsidebilde = harBilde(s.forsidebilde ?? null) ? s.forsidebilde : bilder[0]
@@ -138,28 +147,20 @@ const delUrl = encodeURIComponent(side)
 
   <section aria-label="Bilder" class="bilder">
     {
-      grupper.map((g) =>
-        g.type === 'bred' ? (
-          <figure>
-            <Bilde bilde={g.bilder[0]} alt={g.bilder[0].alt || altReserve} filnavn={s.slug} forhold={16 / 9} i={g.start} lazy={g.start > 0} />
-            {g.bilder[0].bildetekst && <figcaption>{g.bilder[0].bildetekst}</figcaption>}
-          </figure>
-        ) : g.type === 'midt' ? (
-          <figure class="bilder__midt">
-            <Bilde bilde={g.bilder[0]} alt={g.bilder[0].alt || altReserve} filnavn={s.slug} forhold={3 / 2} i={g.start} sizes="(max-width: 1040px) 100vw, 960px" />
-            {g.bilder[0].bildetekst && <figcaption>{g.bilder[0].bildetekst}</figcaption>}
-          </figure>
-        ) : (
-          <div class:list={['bilder__rad', `bilder__rad--${g.type}`]}>
-            {g.bilder.map((b, n) => (
-              <figure>
-                <Bilde bilde={b} alt={b.alt || altReserve} filnavn={s.slug} forhold={0.8} i={g.start + n} sizes={g.type === 'par' ? '(max-width: 720px) 100vw, 50vw' : '(max-width: 720px) 100vw, 33vw'} />
+      rader.map((rad) => (
+        <div class="bilder__rad">
+          {rad.bilder.map((b, n) => {
+            const ar = visningsforhold(b)
+            const plass = rad.bilder.length === 1 ? '100vw' : `(max-width: 720px) 100vw, ${Math.round(100 / rad.bilder.length)}vw`
+            return (
+              <figure style={`flex:${ar} 1 0px`}>
+                <Bilde bilde={b} alt={b.alt || altReserve} filnavn={s.slug} i={rad.start + n} lazy={rad.start + n > 0} sizes={plass} />
                 {b.bildetekst && <figcaption>{b.bildetekst}</figcaption>}
               </figure>
-            ))}
-          </div>
-        ),
-      )
+            )
+          })}
+        </div>
+      ))
     }
   </section>
 
@@ -322,10 +323,11 @@ const delUrl = encodeURIComponent(side)
     padding: 64px var(--kant) 0;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 8px;
   }
   .bilder figure {
     margin: 0;
+    min-width: 0;
   }
   .bilder figcaption {
     margin-top: 12px;
@@ -334,21 +336,16 @@ const delUrl = encodeURIComponent(side)
     color: var(--mellomgra);
     text-align: center;
   }
-  .bilder__midt {
-    margin: 24px auto !important;
-    max-width: 960px;
-    width: 100%;
-  }
   .bilder__rad {
     display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
+    align-items: flex-start;
+    gap: 8px;
   }
-  .bilder__rad--par > figure {
-    flex: 1 1 300px;
+  .bilder :global(.bilde) {
+    width: 100%;
   }
-  .bilder__rad--tre > figure {
-    flex: 1 1 220px;
+  .bilder :global(.bilde img) {
+    object-fit: contain;
   }
 
   .story__etter {
@@ -501,13 +498,12 @@ const delUrl = encodeURIComponent(side)
       gap: 4px;
     }
     .bilder__rad {
+      flex-direction: column;
       gap: 4px;
     }
     .bilder__rad > figure {
-      flex-basis: 100% !important;
-    }
-    .bilder__midt {
-      margin: 0 !important;
+      flex: none !important;
+      width: 100%;
     }
     .bilder figcaption {
       margin: 8px 24px 12px;

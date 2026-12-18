@@ -33,10 +33,21 @@ const lysbilder = bilder.length ? bilder : [{bilde: null, alt: 'Bryllupsbilde'}]
             <polyline points="2,2 20,20 2,38" />
           </svg>
         </button>
-        <div class="karusell__prikker" aria-hidden="true">
-          {lysbilder.map((_, n) => (
-            <span class:list={['karusell__prikk', {aktiv: n === 0}]} />
-          ))}
+        <div class="karusell__bunn">
+          <div class="karusell__prikker" aria-hidden="true">
+            {lysbilder.map((_, n) => (
+              <span class:list={['karusell__prikk', {aktiv: n === 0}]} />
+            ))}
+          </div>
+          <button type="button" class="karusell__pause" aria-pressed="false" aria-label="Pause bilder">
+            <svg class="karusell__pause-ikon" aria-hidden="true" width="12" height="14" viewBox="0 0 12 14" fill="currentColor">
+              <rect x="1" y="1" width="3" height="12"></rect>
+              <rect x="8" y="1" width="3" height="12"></rect>
+            </svg>
+            <svg class="karusell__spill-ikon" aria-hidden="true" width="12" height="14" viewBox="0 0 12 14" fill="currentColor">
+              <polygon points="1,1 11,7 1,13"></polygon>
+            </svg>
+          </button>
         </div>
       </>
     )
@@ -47,16 +58,101 @@ const lysbilder = bilder.length ? bilder : [{bilde: null, alt: 'Bryllupsbilde'}]
   document.querySelectorAll<HTMLElement>('.karusell').forEach((k) => {
     const spor = k.querySelector<HTMLElement>('.karusell__spor')!
     const prikker = [...k.querySelectorAll<HTMLElement>('.karusell__prikk')]
+    const pauseKnapp = k.querySelector<HTMLButtonElement>('.karusell__pause')
     const antall = spor.children.length
-    const naa = () => Math.round(spor.scrollLeft / spor.clientWidth)
-    const gaaTil = (n: number) => spor.scrollTo({left: ((n + antall) % antall) * spor.clientWidth, behavior: 'smooth'})
-    k.querySelector('.karusell__pil--forrige')?.addEventListener('click', () => gaaTil(naa() - 1))
-    k.querySelector('.karusell__pil--neste')?.addEventListener('click', () => gaaTil(naa() + 1))
+    const redusert = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let timer = 0
+    let stoppet = redusert
+    let hover = false
+    let fokus = false
+    let drar = false
+    let tastatur = false
+
+    const naa = () => Math.round(spor.scrollLeft / Math.max(spor.clientWidth, 1))
+    const gaaTil = (n: number) => {
+      const maal = ((n % antall) + antall) % antall
+      spor.scrollTo({left: maal * spor.clientWidth, behavior: 'smooth'})
+    }
+    const skalSpille = () => antall > 1 && !stoppet && !hover && !fokus && !drar && !document.hidden
+    const stoppKlokke = () => window.clearInterval(timer)
+    const startKlokke = () => {
+      stoppKlokke()
+      if (!skalSpille()) return
+      timer = window.setInterval(() => {
+        if (skalSpille()) gaaTil(naa() + 1)
+      }, 6000)
+    }
+    const oppdaterPause = () => {
+      if (!pauseKnapp) return
+      pauseKnapp.setAttribute('aria-pressed', String(stoppet))
+      pauseKnapp.setAttribute('aria-label', stoppet ? 'Spill av bilder' : 'Pause bilder')
+    }
+    const etterManuell = () => {
+      if (!fokus) startKlokke()
+    }
+
+    k.querySelector('.karusell__pil--forrige')?.addEventListener('click', () => {
+      gaaTil(naa() - 1)
+      etterManuell()
+    })
+    k.querySelector('.karusell__pil--neste')?.addEventListener('click', () => {
+      gaaTil(naa() + 1)
+      etterManuell()
+    })
     spor.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') gaaTil(naa() - 1)
-      if (e.key === 'ArrowRight') gaaTil(naa() + 1)
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      tastatur = true
+      fokus = true
+      stoppKlokke()
+      gaaTil(naa() + (e.key === 'ArrowLeft' ? -1 : 1))
     })
     spor.addEventListener('scroll', () => prikker.forEach((p, n) => p.classList.toggle('aktiv', n === naa())), {passive: true})
+
+    k.addEventListener('mouseenter', () => {
+      hover = true
+      stoppKlokke()
+    })
+    k.addEventListener('mouseleave', () => {
+      hover = false
+      startKlokke()
+    })
+    k.addEventListener('keydown', () => {
+      tastatur = true
+    })
+    k.addEventListener('mousedown', () => {
+      tastatur = false
+    })
+    k.addEventListener('focusin', () => {
+      if (!tastatur) return
+      fokus = true
+      stoppKlokke()
+    })
+    k.addEventListener('focusout', (e) => {
+      if (k.contains(e.relatedTarget as Node)) return
+      fokus = false
+      startKlokke()
+    })
+    const slipp = () => {
+      if (!drar) return
+      drar = false
+      startKlokke()
+    }
+    spor.addEventListener('pointerdown', () => {
+      drar = true
+      stoppKlokke()
+    })
+    spor.addEventListener('pointerup', slipp)
+    spor.addEventListener('pointercancel', slipp)
+    document.addEventListener('visibilitychange', startKlokke)
+    pauseKnapp?.addEventListener('click', () => {
+      stoppet = !stoppet
+      if (!stoppet) fokus = false
+      oppdaterPause()
+      startKlokke()
+    })
+
+    oppdaterPause()
+    startKlokke()
   })
 </script>
 
@@ -81,6 +177,11 @@ const lysbilder = bilder.length ? bilder : [{bilde: null, alt: 'Bryllupsbilde'}]
     aspect-ratio: auto !important;
     height: clamp(420px, 52vw, 760px);
   }
+  @media (min-width: 1800px) {
+    .karusell :global(.karusell__bilde) {
+      height: clamp(760px, 48vw, 920px);
+    }
+  }
   .karusell__pil {
     position: absolute;
     top: 50%;
@@ -101,14 +202,37 @@ const lysbilder = bilder.length ? bilder : [{bilde: null, alt: 'Bryllupsbilde'}]
   .karusell__pil--neste {
     right: 16px;
   }
-  .karusell__prikker {
+  .karusell__bunn {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 20px;
     display: flex;
     justify-content: center;
+    align-items: center;
+    gap: 14px;
+  }
+  .karusell__prikker {
+    display: flex;
+    justify-content: center;
+    align-items: center;
     gap: 10px;
+  }
+  .karusell__pause {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .karusell__pause[aria-pressed='true'] .karusell__pause-ikon,
+  .karusell__pause[aria-pressed='false'] .karusell__spill-ikon {
+    display: none;
   }
   .karusell__prikk {
     width: 6px;
@@ -126,8 +250,11 @@ const lysbilder = bilder.length ? bilder : [{bilde: null, alt: 'Bryllupsbilde'}]
     .karusell__pil {
       display: none;
     }
-    .karusell__prikker {
+    .karusell__bunn {
       bottom: 24px;
+      gap: 10px;
+    }
+    .karusell__prikker {
       gap: 8px;
     }
   }

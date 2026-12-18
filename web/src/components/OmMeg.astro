@@ -2,119 +2,207 @@
 import Bilde from './Bilde.astro'
 import {avsnittFraTekst, om} from '../lib/om'
 import {harBilde} from '../lib/bilde'
+import {googleAdresse} from '../lib/tekst'
 import type {Bilde as BildeType, Omtale} from '../lib/typer'
 
 interface Props {
   bilde?: BildeType
   /** Erstatter introteksten når siden i Studio har ingress. */
   ingress?: string
-  /** Erstatter metodedelen når siden i Studio har tekst. */
+  /** Erstatter de sentrerte blokkene når siden i Studio har tekst. */
   metodeHtml?: string
   omtaler?: NonNullable<Omtale>[]
+  googleUrl?: string
 }
 
-const {bilde = null, ingress, metodeHtml, omtaler = []} = Astro.props
+const {bilde = null, ingress, metodeHtml, omtaler = [], googleUrl} = Astro.props
 const intro = ingress?.trim() ? avsnittFraTekst(ingress) : om.intro
 const portrett = harBilde(bilde) ? bilde : null
 const sitater = omtaler.filter((o) => o.sitat?.trim())
+const google = googleAdresse(googleUrl)
+const stjerner = '★★★★★'
 ---
 
-<section class="om-intro">
-  <div class="om-intro__bilde">
+<div class="om">
+  <section class="om-rad">
+    <div class="om-rad__bilde">
+      {
+        portrett ? (
+          <Bilde
+            bilde={portrett}
+            alt={portrett.alt || 'Karoline Rage'}
+            class="om-rad__ramme"
+            sizes="(max-width: 720px) 100vw, 45vw"
+            lazy={false}
+          />
+        ) : (
+          <img class="om-rad__ramme" src="/om/portrett.jpg" alt="Karoline Rage" width="794" height="823" />
+        )
+      }
+    </div>
+    <div class="om-rad__tekst">
+      <p class="etikett">{om.etikett}</p>
+      <h1>
+        {om.tittel[0]}<br />{om.tittel[1]}
+      </h1>
+      <span class="om-strek"></span>
+      {intro.map((avsnitt) => <p>{avsnitt}</p>)}
+    </div>
+  </section>
+
+  <hr class="om-skille" />
+
+  <section class="om-rad om-rad--speil">
+    <div class="om-rad__tekst">
+      <p class="etikett">{om.litt.etikett}</p>
+      <h2>{om.litt.tittel}</h2>
+      <span class="om-strek"></span>
+      {om.litt.avsnitt.map((avsnitt) => <p>{avsnitt}</p>)}
+    </div>
+    <div class="om-rad__bilde">
+      <img class="om-rad__ramme" src="/om/sprudlende.jpg" alt="Karoline Rage med kamera" width="1480" height="1194" />
+    </div>
+  </section>
+
+  <hr class="om-skille" />
+
+  <section class="om-tekst">
     {
-      portrett ? (
-        <Bilde
-          bilde={portrett}
-          alt={portrett.alt || 'Karoline Rage'}
-          class="om-intro__ramme"
-          sizes="(max-width: 720px) 100vw, 45vw"
-          lazy={false}
-        />
+      metodeHtml ? (
+        <div class="om-tekst__html" set:html={metodeHtml} />
       ) : (
-        <img class="om-intro__ramme" src="/om/portrett.jpg" alt="Karoline Rage" width="794" height="823" />
+        <>
+          <div class="om-blokk">
+            <p class="etikett">{om.metode.etikett}</p>
+            <p class="om-innledning">{om.metode.innledning}</p>
+            <p class="om-sitat">
+              {om.metode.sitat[0]}<br />{om.metode.sitat[1]}
+            </p>
+            <span class="om-strek om-strek--midt"></span>
+            {om.metode.avsnitt.map((avsnitt) => <p>{avsnitt}</p>)}
+          </div>
+          <div class="om-blokk">
+            <p class="etikett">{om.sted.etikett}</p>
+            <p class="om-sitat">
+              {om.sted.sitat[0]}<br />{om.sted.sitat[1]}
+            </p>
+            <span class="om-strek om-strek--midt"></span>
+            {om.sted.avsnitt.map((avsnitt) => <p>{avsnitt}</p>)}
+          </div>
+        </>
       )
     }
-  </div>
-  <div class="om-intro__tekst">
-    <p class="etikett">{om.etikett}</p>
-    <h1>
-      {om.tittel[0]}<br />{om.tittel[1]}
-    </h1>
-    <span class="strek"></span>
-    {intro.map((avsnitt) => <p>{avsnitt}</p>)}
-  </div>
-</section>
-
-<section class="om-metode">
-  {
-    metodeHtml ? (
-      <div class="om-metode__tekst" set:html={metodeHtml} />
-    ) : (
-      <>
-        <p class="etikett">{om.metode.etikett}</p>
-        <p class="om-sitat">{om.metode.sitat}</p>
-        <span class="strek"></span>
-        {om.metode.avsnitt.map((avsnitt) => <p>{avsnitt}</p>)}
-      </>
-    )
-  }
-</section>
+  </section>
+</div>
 
 {
   sitater.length > 0 && (
     <section class="om-omtaler">
-      <h2 class="h-seksjon">{om.omtalerTittel}</h2>
-      <span class="strek" />
+      <p class="etikett">{om.omtalerEtikett}</p>
+      <h2>{om.omtalerTittel}</h2>
+      <span class="om-strek om-strek--midt"></span>
+      <p class="om-stjerner">
+        <span aria-hidden="true">{stjerner}</span>
+        <span class="skjult">5 av 5</span>
+      </p>
+      <p class="om-omtaler__kilde">Google-anmeldelser</p>
       <div class="om-omtaler__grid">
         {sitater.map((o) => (
           <figure>
+            <p class="om-stjerner om-stjerner--kort">
+              <span aria-hidden="true">{stjerner}</span>
+              <span class="skjult">5 av 5</span>
+            </p>
             <blockquote>«{o.sitat.replace(/^«|»$/g, '')}»</blockquote>
-            {(o.navn || o.sted) && <figcaption class="etikett etikett--liten">{[o.navn, o.sted].filter(Boolean).join(' · ')}</figcaption>}
+            {(o.navn || o.sted) && (
+              <figcaption class="etikett etikett--liten">{[o.navn, o.sted].filter(Boolean).join(' · ')}</figcaption>
+            )}
           </figure>
         ))}
       </div>
+      {google && (
+        <a class="etikett om-omtaler__lenke" href={google}>
+          Les flere anmeldelser på Google
+        </a>
+      )}
     </section>
   )
 }
 
 <style>
-  .om-intro {
+  .om {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 var(--kant);
+  }
+
+  .om-rad {
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 48px 64px;
     align-items: start;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 72px var(--kant) 96px;
+    padding: 72px 0 56px;
   }
-  .om-intro__ramme {
+  .om-rad--speil {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    padding-top: 56px;
+  }
+  .om-rad__ramme {
     width: 100%;
     height: auto;
   }
-  .om-intro__tekst .etikett {
+  .om-rad__tekst .etikett {
     margin-bottom: 16px;
   }
-  .om-intro h1 {
+  .om-rad h1 {
     font-size: clamp(40px, 4vw, 56px);
   }
-  .om-intro .strek {
-    margin: 20px 0 28px;
+  .om-rad h2 {
+    font-size: clamp(36px, 3.6vw, 48px);
   }
-  .om-intro__tekst p:not(.etikett) {
+  .om-rad__tekst p:not(.etikett) {
     font-size: 18px;
     line-height: 1.7;
   }
-  .om-intro__tekst p:not(.etikett) + p:not(.etikett) {
+  .om-rad__tekst p:not(.etikett) + p:not(.etikett) {
     margin-top: 1.15em;
   }
 
-  .om-metode {
-    max-width: 720px;
+  .om-strek {
+    display: block;
+    width: 56px;
+    height: 2px;
+    margin: 20px 0 28px;
+    background: var(--merke);
+  }
+  .om-strek--midt {
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .om-skille {
+    height: 1px;
+    margin: 0;
+    border: 0;
+    background: var(--merke);
+  }
+
+  .om-tekst {
+    max-width: 760px;
     margin: 0 auto;
-    padding: 0 24px 96px;
+    padding: 72px 0 96px;
+    text-align: center;
+  }
+  .om-blokk + .om-blokk {
+    margin-top: 88px;
+  }
+  .om-innledning {
+    margin: 18px 0 8px;
+    font-size: 18px;
+    line-height: 1.6;
   }
   .om-sitat,
-  .om-metode :global(blockquote) {
+  .om-tekst :global(blockquote) {
     font-family: var(--serif);
     font-weight: 400;
     font-style: italic;
@@ -122,62 +210,113 @@ const sitater = omtaler.filter((o) => o.sitat?.trim())
     line-height: 1.2;
     margin: 12px 0 0;
   }
-  .om-metode .strek {
-    margin: 24px 0 32px;
+  .om-tekst .om-strek {
+    margin-top: 22px;
+    margin-bottom: 28px;
   }
-  .om-metode p:not(.etikett):not(.om-sitat),
-  .om-metode :global(p) {
+  .om-blokk p:not(.etikett):not(.om-innledning):not(.om-sitat) {
     margin: 0 0 1.15em;
+    font-size: 18px;
+    line-height: 1.7;
   }
-  .om-metode :global(h2) {
+  .om-tekst__html :global(p) {
+    margin: 0 0 1.15em;
+    font-size: 18px;
+    line-height: 1.7;
+  }
+  .om-tekst__html :global(h2) {
     font-size: clamp(32px, 3vw, 40px);
     margin: 0 0 0.7em;
   }
-  .om-metode :global(blockquote) {
+  .om-tekst__html :global(blockquote) {
     margin: 0 0 0.8em;
   }
 
   .om-omtaler {
-    padding: 0 var(--kant) 72px;
+    background: var(--felt-mork);
+    color: var(--paa-mork);
+    padding: 88px var(--kant) 80px;
+    text-align: center;
   }
-  .om-omtaler .strek {
-    margin-bottom: 48px;
+  .om-omtaler .etikett,
+  .om-omtaler h2,
+  .om-omtaler blockquote {
+    color: var(--paa-mork);
+  }
+  .om-omtaler h2 {
+    margin-top: 12px;
+    font-size: clamp(40px, 4.5vw, 56px);
+  }
+  .om-omtaler .om-strek {
+    margin-top: 22px;
+    margin-bottom: 8px;
+  }
+  .om-stjerner {
+    margin: 8px 0 0;
+    color: var(--merke);
+    font-size: 16px;
+    letter-spacing: 0.28em;
+    line-height: 1;
+  }
+  .om-stjerner--kort {
+    margin-top: 18px;
+    font-size: 13px;
+  }
+  .om-omtaler__kilde {
+    margin-top: 14px;
+    font-size: 15px;
+    color: var(--paa-mork-dempet);
   }
   .om-omtaler__grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-    gap: 40px 32px;
+    gap: 48px 32px;
     max-width: 1100px;
-    margin: 0 auto;
+    margin: 48px auto 0;
   }
   .om-omtaler figure {
     margin: 0;
-    border-top: 1px solid var(--linjegra);
-    padding-top: 20px;
+    border-top: 1px solid var(--merke);
+    padding-top: 4px;
   }
   .om-omtaler blockquote {
-    font-size: clamp(22px, 2vw, 26px);
-    line-height: 1.35;
-    margin: 0 0 16px;
+    font-size: clamp(18px, 1.7vw, 22px);
+    line-height: 1.45;
+    margin: 16px 0;
   }
   .om-omtaler figcaption {
-    color: var(--under);
+    color: var(--paa-mork-dempet);
+  }
+  .om-omtaler__lenke {
+    display: inline-block;
+    margin-top: 56px;
+    color: var(--paa-mork);
+    text-decoration: none;
+  }
+  .om-omtaler__lenke:hover {
+    color: var(--paa-mork);
+    text-decoration: underline;
   }
 
   @media (max-width: 720px) {
-    .om-intro {
+    .om-rad,
+    .om-rad--speil {
       grid-template-columns: 1fr;
       gap: 28px;
-      padding: 36px 24px 56px;
+      padding: 40px 0 36px;
     }
-    .om-intro h1 {
-      font-size: 40px;
+    .om-rad h1,
+    .om-rad h2 {
+      font-size: 36px;
     }
-    .om-metode {
-      padding-bottom: 64px;
+    .om-tekst {
+      padding: 48px 0 64px;
+    }
+    .om-blokk + .om-blokk {
+      margin-top: 64px;
     }
     .om-omtaler {
-      padding-bottom: 48px;
+      padding: 56px 24px 48px;
     }
   }
 </style>

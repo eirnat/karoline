@@ -8,7 +8,7 @@ import Kontaktfelt from '../components/Kontaktfelt.astro'
 import Profiler from '../components/Profiler.astro'
 import {innstillinger, kategorier, stories, faqForside, omtaleForside, forsideBilder} from '../lib/data'
 import {bedrift, faqSide} from '../lib/schema'
-import {bildeUrl, harBilde} from '../lib/bilde'
+import {bildeUrl, harBilde, visAnsatt} from '../lib/bilde'
 import type {Bilde} from '../lib/typer'
 
 const i = await innstillinger()
@@ -69,7 +69,7 @@ if (kandidater.length) {
 }
 
 const bryllup = alleKategorier.find((k) => k.slug === 'bryllup')
-const andre = alleKategorier.filter((k) => k.slug !== 'bryllup')
+const andre = alleKategorier.filter((k) => k.slug !== 'bryllup' && visAnsatt(k))
 const sisteBryllup = alle.filter((s) => s.kategori.slug === 'bryllup').slice(0, 3)
 const kategoriBilde = (k: (typeof alleKategorier)[number]) => (harBilde(k.bilde ?? null) ? k.bilde : k.reservebilde)
 
@@ -99,7 +99,7 @@ const schema = [bedrift(i, Astro.site!, harBilde(karusell[0]?.bilde) ? bildeUrl(
   <section id="tjenester" class="seksjon">
     <h2 class="h-seksjon">Hva jeg fotograferer</h2>
     <span class="strek"></span>
-    <div class="tjenester">
+    <div class:list={['tjenester', {'tjenester--to': andre.length < 3}]}>
       {
         bryllup && (
           <a href="/bryllup" class="tjeneste-stor">
@@ -113,20 +113,24 @@ const schema = [bedrift(i, Astro.site!, harBilde(karusell[0]?.bilde) ? bildeUrl(
           </a>
         )
       }
-      <div class="tjenester__sma">
-        {
-          andre.map((k, n) => (
-            <a href={`/${k.slug}`} class="tjeneste-liten">
-              <Bilde bilde={kategoriBilde(k)} forhold={1} i={n + 3} alt={kategoriBilde(k)?.alt || k.navn} sizes="(max-width: 720px) 100vw, 15vw" bredder={[300, 600, 900]} class="tjeneste-liten__bilde" />
-              <div class="tjeneste-liten__tekst">
-                <h3>{k.navn}</h3>
-                {k.kortTekst && <p class="tjeneste-liten__kort">{k.kortTekst}</p>}
-                {k.prisFra && <p class="tjeneste__pris tjeneste__pris--liten">{k.prisFra}</p>}
-              </div>
-            </a>
-          ))
-        }
-      </div>
+      {
+        andre.length > 0 && (
+          <div class="tjenester__sma">
+            {
+              andre.map((k, n) => (
+                <a href={`/${k.slug}`} class="tjeneste-liten">
+                  <Bilde bilde={kategoriBilde(k)} forhold={1} i={n + 3} alt={kategoriBilde(k)?.alt || k.navn} sizes="(max-width: 720px) 100vw, 15vw" bredder={[300, 600, 900]} class="tjeneste-liten__bilde" />
+                  <div class="tjeneste-liten__tekst">
+                    <h3>{k.navn}</h3>
+                    {k.kortTekst && <p class="tjeneste-liten__kort">{k.kortTekst}</p>}
+                    {k.prisFra && <p class="tjeneste__pris tjeneste__pris--liten">{k.prisFra}</p>}
+                  </div>
+                </a>
+              ))
+            }
+          </div>
+        )
+      }
     </div>
   </section>
 
@@ -229,6 +233,7 @@ const schema = [bedrift(i, Astro.site!, harBilde(karusell[0]?.bilde) ? bildeUrl(
     flex: 1 1 300px;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     gap: 32px;
   }
   .tjeneste-liten {
@@ -252,6 +257,20 @@ const schema = [bedrift(i, Astro.site!, harBilde(karusell[0]?.bilde) ? bildeUrl(
   .tjeneste-liten__kort {
     font-size: 17px;
     line-height: 1.7;
+  }
+  /* To små kort skal fylle høyden ved siden av bryllup, uten et tomrom i midten. */
+  @media (min-width: 721px) {
+    .tjenester--to .tjeneste-stor {
+      flex: 1.2 1 460px;
+    }
+    .tjenester--to .tjenester__sma {
+      flex: 1 1 420px;
+      justify-content: center;
+      gap: 36px;
+    }
+    .tjenester--to .tjeneste-liten :global(.tjeneste-liten__bilde) {
+      flex-basis: 46%;
+    }
   }
 
   .siste__sveip {

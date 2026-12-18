@@ -2,11 +2,12 @@
 interface Props {
   storrelse?: 'stor' | 'liten'
   lys?: boolean
+  kompakt?: boolean
 }
-const {storrelse = 'stor', lys = false} = Astro.props
+const {storrelse = 'stor', lys = false, kompakt = false} = Astro.props
 ---
 
-<a href="/" class:list={['logo', `logo--${storrelse}`]} aria-label="Fotograf Karoline Rage – til forsiden">
+<a href="/" class:list={['logo', `logo--${storrelse}`, {'logo--kompakt': kompakt}]} aria-label="Fotograf Karoline Rage – til forsiden">
   <img src={lys ? '/logo-hvit.png' : '/logo-farge.png'} alt="" width="168" height="43" />
 </a>
 
@@ -34,5 +35,11 @@ const {storrelse = 'stor', lys = false} = Astro.props
   }
   .logo--liten {
     width: 120px;
+  }
+  .logo--kompakt {
+    width: 132px;
+  }
+  .logo--kompakt::after {
+    margin-top: 4px;
   }
 </style>
