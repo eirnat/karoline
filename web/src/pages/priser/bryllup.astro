@@ -1,15 +1,18 @@
 ---
 import Base from '../../layouts/Base.astro'
 import PrisSide from '../../components/PrisSide.astro'
-import {innstillinger, kategorier, stories} from '../../lib/data'
+import {galleri, innstillinger, kategorier, stories} from '../../lib/data'
 import {bryllupPris} from '../../lib/priser'
-import {harBilde} from '../../lib/bilde'
+import {forholdFra, harBilde} from '../../lib/bilde'
 import {brodsmuler} from '../../lib/schema'
 import type {Bilde} from '../../lib/typer'
 
 const i = await innstillinger()
 const kat = (await kategorier()).find((k) => k.slug === 'bryllup')
 const oppdrag = (await stories()).filter((s) => s.kategori.slug === 'bryllup')
+const favoritter = (await galleri())
+  .filter((s) => s.kategori.slug === 'bryllup')
+  .flatMap((s) => s.bilder)
 
 const sett = new Set<string>()
 function unik(bilde: Bilde | undefined) {
@@ -20,9 +23,37 @@ function unik(bilde: Bilde | undefined) {
   return bilde
 }
 
-const hoyre = unik(kat?.bilde) || unik(kat?.reservebilde) || unik(oppdrag[0]?.forsidebilde) || unik(oppdrag[0]?.forste)
+function staaende(bilde: Bilde | undefined) {
+  return harBilde(bilde ?? null) && forholdFra(bilde) < 0.85
+}
+
+function parbilde(bilde: Bilde | undefined) {
+  const tekst = `${bilde?.alt || ''} ${bilde?.bildetekst || ''}`.toLowerCase()
+  return /brudepar|brudgom|holder rundt|klemmer|holder hender/.test(tekst)
+}
+
+// Stående favorittbilder passer bedre ved siden av teksten, slik som på familiesiden.
+const valgtHoyre = favoritter.find((b) => b?.asset?._ref === 'image-9e53463ef6a79b772cdc5bf5f8d2fba675708877-1365x2048-jpg')
+const valgtVenstre = favoritter.find((b) => b?.asset?._ref === 'image-348f3d0bec9ae58c32d0005e5deae2c7aaf07cd0-1365x2048-jpg')
+const staaendeFavoritter = favoritter.filter(staaende)
+const staaendePar = staaendeFavoritter.filter(parbilde)
+
+const hoyre =
+  unik(valgtHoyre) ||
+  unik(staaendePar[0]) ||
+  unik(staaendeFavoritter[0]) ||
+  unik(kat?.bilde) ||
+  unik(kat?.reservebilde) ||
+  unik(oppdrag[0]?.forsidebilde) ||
+  unik(oppdrag[0]?.forste)
 const venstre =
-  unik(oppdrag[0]?.forsidebilde) || unik(oppdrag[0]?.forste) || unik(oppdrag[1]?.forsidebilde) || unik(oppdrag[1]?.forste)
+  unik(valgtVenstre) ||
+  unik(staaendePar.find((b) => b?.asset?._ref !== hoyre?.asset._ref)) ||
+  unik(staaendeFavoritter.find((b) => b?.asset?._ref !== hoyre?.asset._ref)) ||
+  unik(oppdrag[0]?.forsidebilde) ||
+  unik(oppdrag[0]?.forste) ||
+  unik(oppdrag[1]?.forsidebilde) ||
+  unik(oppdrag[1]?.forste)
 const landskap = oppdrag
   .map((s) => s.forsidebilde)
   .find((b) => harBilde(b ?? null) && (b?.dim?.aspectRatio ?? 0) >= 1.2)
