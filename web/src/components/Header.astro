@@ -2,17 +2,27 @@
 import Logo from './Logo.astro'
 
 interface Props {
-  aktiv?: 'hjem' | 'bryllup' | 'andre' | 'galleri' | 'om' | 'kontakt'
+  aktiv?: 'hjem' | 'bryllup' | 'andre' | 'galleri' | 'om' | 'kontakt' | 'priser'
 }
 const {aktiv} = Astro.props
 
-const MENY = [
+const MENY_FOR = [
   {id: 'bryllup', tekst: 'Bryllup', href: '/bryllup'},
   {id: 'andre', tekst: 'Andre prosjekter', href: '/#tjenester'},
+] as const
+
+const MENY_ETTER = [
   {id: 'galleri', tekst: 'Galleri', href: '/galleri'},
   {id: 'om', tekst: 'Om meg', href: '/om'},
   {id: 'kontakt', tekst: 'Kontakt', href: '/kontakt'},
 ] as const
+
+const PRISER = [
+  {tekst: 'Bryllup', href: '/priser/bryllup'},
+  {tekst: 'Familiefotografering', href: '/priser/familie'},
+] as const
+
+const priserAktiv = aktiv === 'priser'
 ---
 
 <header class="topp">
@@ -20,7 +30,33 @@ const MENY = [
     <Logo lys kompakt />
     <nav aria-label="Hovedmeny" class="meny">
       {
-        MENY.map((m) => (
+        MENY_FOR.map((m) => (
+          <a href={m.href} aria-current={m.id === aktiv ? 'page' : undefined}>
+            {m.tekst}
+          </a>
+        ))
+      }
+      <div class:list={['meny__nedtrekk', {'meny__nedtrekk--aktiv': priserAktiv}]}>
+        <button
+          type="button"
+          class="meny__fane"
+          aria-expanded="false"
+          aria-haspopup="true"
+          aria-controls="pris-meny"
+          aria-current={priserAktiv ? 'true' : undefined}
+        >
+          Tjenester og priser
+        </button>
+        <div id="pris-meny" class="meny__undermeny">
+          {
+            PRISER.map((p) => (
+              <a href={p.href}>{p.tekst}</a>
+            ))
+          }
+        </div>
+      </div>
+      {
+        MENY_ETTER.map((m) => (
           <a href={m.href} aria-current={m.id === aktiv ? 'page' : undefined}>
             {m.tekst}
           </a>
@@ -40,7 +76,31 @@ const MENY = [
 
   <nav id="mobilmeny" class="mobilmeny" aria-label="Hovedmeny" hidden>
     {
-      MENY.map((m) => (
+      MENY_FOR.map((m) => (
+        <a href={m.href} aria-current={m.id === aktiv ? 'page' : undefined}>
+          {m.tekst}
+        </a>
+      ))
+    }
+    <div class="mobilmeny__gruppe">
+      <button
+        type="button"
+        class:list={['mobilmeny__fane', {'mobilmeny__fane--aktiv': priserAktiv}]}
+        aria-expanded="false"
+        aria-controls="mobil-pris"
+      >
+        Tjenester og priser
+      </button>
+      <div id="mobil-pris" class="mobilmeny__under" hidden>
+        {
+          PRISER.map((p) => (
+            <a href={p.href}>{p.tekst}</a>
+          ))
+        }
+      </div>
+    </div>
+    {
+      MENY_ETTER.map((m) => (
         <a href={m.href} aria-current={m.id === aktiv ? 'page' : undefined}>
           {m.tekst}
         </a>
@@ -52,15 +112,59 @@ const MENY = [
 <script>
   const knapp = document.querySelector<HTMLButtonElement>('.hamburger')
   const meny = document.getElementById('mobilmeny')
+  const pcNedtrekk = document.querySelector<HTMLElement>('.meny__nedtrekk')
+  const pcFane = document.querySelector<HTMLButtonElement>('.meny__fane')
+  const mobilFane = document.querySelector<HTMLButtonElement>('.mobilmeny__fane')
+  const mobilUnder = document.getElementById('mobil-pris')
+
+  function settPcApen(apen: boolean) {
+    pcFane?.setAttribute('aria-expanded', String(apen))
+    pcNedtrekk?.toggleAttribute('data-apen', apen)
+  }
+
+  function settMobilApen(apen: boolean) {
+    mobilFane?.setAttribute('aria-expanded', String(apen))
+    if (mobilUnder) mobilUnder.hidden = !apen
+  }
+
   knapp?.addEventListener('click', () => {
     const apen = knapp.getAttribute('aria-expanded') === 'true'
     knapp.setAttribute('aria-expanded', String(!apen))
     knapp.setAttribute('aria-label', apen ? 'Åpne meny' : 'Lukk meny')
     if (meny) meny.hidden = apen
     document.body.style.overflow = apen ? '' : 'hidden'
+    if (apen) settMobilApen(false)
   })
   meny?.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).tagName === 'A') knapp?.click()
+  })
+
+  pcFane?.addEventListener('click', () => {
+    const apen = pcFane.getAttribute('aria-expanded') === 'true'
+    settPcApen(!apen)
+  })
+  pcNedtrekk?.addEventListener('mouseenter', () => settPcApen(true))
+  pcNedtrekk?.addEventListener('mouseleave', () => {
+    if (!pcNedtrekk.contains(document.activeElement)) settPcApen(false)
+  })
+  pcNedtrekk?.addEventListener('focusin', () => settPcApen(true))
+  pcNedtrekk?.addEventListener('focusout', (e) => {
+    if (!pcNedtrekk.contains(e.relatedTarget as Node | null)) settPcApen(false)
+  })
+
+  mobilFane?.addEventListener('click', () => {
+    const apen = mobilFane.getAttribute('aria-expanded') === 'true'
+    settMobilApen(!apen)
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return
+    settPcApen(false)
+    settMobilApen(false)
+    pcFane?.blur()
+  })
+  document.addEventListener('click', (e) => {
+    if (pcNedtrekk && !pcNedtrekk.contains(e.target as Node)) settPcApen(false)
   })
 </script>
 
@@ -86,10 +190,13 @@ const MENY = [
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
+    align-items: center;
     gap: 4px 28px;
   }
   .meny a,
-  .mobilmeny a {
+  .meny__fane,
+  .mobilmeny a,
+  .mobilmeny__fane {
     padding: 8px 0;
     font-family: var(--grotesk);
     font-weight: 700;
@@ -99,13 +206,53 @@ const MENY = [
     text-decoration: none;
     color: var(--bakgrunn);
     border-bottom: 2px solid transparent;
+    background: transparent;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    cursor: pointer;
   }
   .meny a[aria-current='page'],
   .meny a:hover,
+  .meny__fane:hover,
+  .meny__fane[aria-expanded='true'],
+  .meny__nedtrekk--aktiv .meny__fane,
   .mobilmeny a[aria-current='page'],
-  .mobilmeny a:hover {
+  .mobilmeny a:hover,
+  .mobilmeny__fane:hover,
+  .mobilmeny__fane[aria-expanded='true'],
+  .mobilmeny__fane--aktiv {
     color: var(--bakgrunn);
     border-bottom-color: var(--merke);
+  }
+  .meny__nedtrekk {
+    position: relative;
+  }
+  .meny__undermeny {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 240px;
+    padding: 10px 0 8px;
+    background: var(--topp);
+    flex-direction: column;
+    z-index: 30;
+    box-shadow: 0 12px 24px rgb(0 0 0 / 0.18);
+  }
+  .meny__nedtrekk:hover .meny__undermeny,
+  .meny__nedtrekk:focus-within .meny__undermeny,
+  .meny__nedtrekk[data-apen] .meny__undermeny {
+    display: flex;
+  }
+  .meny__undermeny a {
+    padding: 10px 20px;
+    border-bottom: 0;
+    white-space: nowrap;
+  }
+  .meny__undermeny a:hover,
+  .meny__undermeny a:focus-visible {
+    color: var(--merke);
   }
   .topp__mobil,
   .mobilmeny {
@@ -149,9 +296,30 @@ const MENY = [
       padding: 48px 24px;
       background: var(--topp);
     }
-    .mobilmeny a {
+    .mobilmeny a,
+    .mobilmeny__fane {
       font-size: 16px;
       padding: 12px 8px;
+    }
+    .mobilmeny__gruppe {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .mobilmeny__under {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .mobilmeny__under[hidden] {
+      display: none;
+    }
+    .mobilmeny__under a {
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      padding: 8px;
     }
   }
 </style>

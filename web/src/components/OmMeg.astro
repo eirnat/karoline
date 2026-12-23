@@ -2,7 +2,7 @@
 import Bilde from './Bilde.astro'
 import {avsnittFraTekst, om} from '../lib/om'
 import {harBilde} from '../lib/bilde'
-import {googleAdresse} from '../lib/tekst'
+import {googleAdresse, sitatTekst} from '../lib/tekst'
 import type {Bilde as BildeType, Omtale} from '../lib/typer'
 
 interface Props {
@@ -12,14 +12,13 @@ interface Props {
   /** Erstatter de sentrerte blokkene når siden i Studio har tekst. */
   metodeHtml?: string
   omtaler?: NonNullable<Omtale>[]
-  googleUrl?: string
 }
 
-const {bilde = null, ingress, metodeHtml, omtaler = [], googleUrl} = Astro.props
+const {bilde = null, ingress, metodeHtml, omtaler = []} = Astro.props
 const intro = ingress?.trim() ? avsnittFraTekst(ingress) : om.intro
 const portrett = harBilde(bilde) ? bilde : null
 const sitater = omtaler.filter((o) => o.sitat?.trim())
-const google = googleAdresse(googleUrl)
+const google = googleAdresse(om.googleAnmeldelser)
 const stjerner = '★★★★★'
 ---
 
@@ -60,7 +59,7 @@ const stjerner = '★★★★★'
       {om.litt.avsnitt.map((avsnitt) => <p>{avsnitt}</p>)}
     </div>
     <div class="om-rad__bilde">
-      <img class="om-rad__ramme" src="/om/sprudlende.jpg" alt="Karoline Rage med kamera" width="1480" height="1194" />
+      <img class="om-rad__ramme" src="/om/sprudlende.jpg" alt="Karoline Rage med kamera" width="683" height="1024" />
     </div>
   </section>
 
@@ -98,7 +97,6 @@ const stjerner = '★★★★★'
 {
   sitater.length > 0 && (
     <section class="om-omtaler">
-      <p class="etikett">{om.omtalerEtikett}</p>
       <h2>{om.omtalerTittel}</h2>
       <span class="om-strek om-strek--midt"></span>
       <p class="om-stjerner">
@@ -113,7 +111,7 @@ const stjerner = '★★★★★'
               <span aria-hidden="true">{stjerner}</span>
               <span class="skjult">5 av 5</span>
             </p>
-            <blockquote>«{o.sitat.replace(/^«|»$/g, '')}»</blockquote>
+            <blockquote>«{sitatTekst(o.sitat)}»</blockquote>
             {(o.navn || o.sted) && (
               <figcaption class="etikett etikett--liten">{[o.navn, o.sted].filter(Boolean).join(' · ')}</figcaption>
             )}
@@ -238,13 +236,11 @@ const stjerner = '★★★★★'
     padding: 88px var(--kant) 80px;
     text-align: center;
   }
-  .om-omtaler .etikett,
   .om-omtaler h2,
   .om-omtaler blockquote {
     color: var(--paa-mork);
   }
   .om-omtaler h2 {
-    margin-top: 12px;
     font-size: clamp(40px, 4.5vw, 56px);
   }
   .om-omtaler .om-strek {

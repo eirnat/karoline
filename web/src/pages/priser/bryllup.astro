@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro'
+import PrisSide from '../../components/PrisSide.astro'
+import {innstillinger, kategorier, stories} from '../../lib/data'
+import {bryllupPris} from '../../lib/priser'
+import {harBilde} from '../../lib/bilde'
+import {brodsmuler} from '../../lib/schema'
+import type {Bilde} from '../../lib/typer'
+
+const i = await innstillinger()
+const kat = (await kategorier()).find((k) => k.slug === 'bryllup')
+const oppdrag = (await stories()).filter((s) => s.kategori.slug === 'bryllup')
+
+const sett = new Set<string>()
+function unik(bilde: Bilde | undefined) {
+  if (!harBilde(bilde ?? null)) return null
+  const id = bilde.asset._ref
+  if (sett.has(id)) return null
+  sett.add(id)
+  return bilde
+}
+
+const hoyre = unik(kat?.bilde) || unik(kat?.reservebilde) || unik(oppdrag[0]?.forsidebilde) || unik(oppdrag[0]?.forste)
+const venstre =
+  unik(oppdrag[0]?.forsidebilde) || unik(oppdrag[0]?.forste) || unik(oppdrag[1]?.forsidebilde) || unik(oppdrag[1]?.forste)
+const landskap = oppdrag
+  .map((s) => s.forsidebilde)
+  .find((b) => harBilde(b ?? null) && (b?.dim?.aspectRatio ?? 0) >= 1.2)
+const bunn = unik(landskap) || unik(oppdrag[1]?.forsidebilde) || unik(oppdrag[2]?.forsidebilde) || kat?.bilde || kat?.reservebilde
+
+const side = new URL('/priser/bryllup', Astro.site).href
+const avslutningTekst = i?.kontaktTekst || bryllupPris.avslutningTekst
+const avslutningTittel = i?.kontaktOverskrift || bryllupPris.avslutningTittel
+---
+
+<Base
+  aktiv="priser"
+  tittel="Bryllup – priser"
+  beskrivelse="Bryllupsfotografering i 2027: heldag 40 000 kr, halvdag 32 500 kr og vielse 27 000 kr, alle inkl. mva."
+  delingsbilde={hoyre ?? undefined}
+  schema={[
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: 'Bryllupsfotografering',
+      serviceType: 'Bryllup',
+      description: bryllupPris.intro[0],
+      url: side,
+      provider: {'@id': new URL('/#bedrift', Astro.site!).href},
+      offers: {
+        '@type': 'AggregateOffer',
+        lowPrice: '27000',
+        highPrice: '40000',
+        priceCurrency: 'NOK',
+      },
+    },
+    brodsmuler([
+      {navn: 'Hjem', url: new URL('/', Astro.site).href},
+      {navn: 'Bryllupspriser', url: side},
+    ]),
+  ]}
+>
+  <PrisSide
+    etikett={bryllupPris.etikett}
+    tittel={bryllupPris.tittel}
+    intro={bryllupPris.intro}
+    andreTittel={bryllupPris.andreTittel}
+    andreAvsnitt={bryllupPris.andreAvsnitt}
+    pris={bryllupPris.pris}
+    prisUnder={bryllupPris.prisUnder}
+    prisInnledning={bryllupPris.prisInnledning}
+    punkter={bryllupPris.punkter}
+    prisFot={bryllupPris.prisFot}
+    avslutningTittel={avslutningTittel}
+    avslutningTekst={avslutningTekst}
+    sanityHoyre={hoyre}
+    sanityVenstre={venstre}
+    sanityBunn={bunn}
+  />
+</Base>

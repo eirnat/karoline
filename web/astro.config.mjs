@@ -34,6 +34,9 @@ export default defineConfig({
   site: env.SITE_URL || 'https://fotografkarolinerage.com',
   trailingSlash: 'never',
   build: {format: 'file'},
+  redirects: {
+    '/priser': '/priser/bryllup',
+  },
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/404'),

@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro'
+import PrisSide from '../../components/PrisSide.astro'
+import {familiePris} from '../../lib/priser'
+import {brodsmuler} from '../../lib/schema'
+
+const side = new URL('/priser/familie', Astro.site).href
+---
+
+<Base
+  aktiv="priser"
+  tittel="Familiefotografering – priser"
+  beskrivelse="Lifestyle- og familiefotografering koster 6 000 – 7 000 kr inkl. mva. Naturlige familiebilder hjemme eller ute i naturen."
+  schema={[
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: 'Lifestyle og familiefotografering',
+      serviceType: 'Familiefotografering',
+      description: familiePris.intro[0],
+      url: side,
+      provider: {'@id': new URL('/#bedrift', Astro.site!).href},
+      offers: {
+        '@type': 'Offer',
+        description: '6 000 – 7 000 kr inkl. mva',
+        priceCurrency: 'NOK',
+      },
+    },
+    brodsmuler([
+      {navn: 'Hjem', url: new URL('/', Astro.site).href},
+      {navn: 'Familiefotografering', url: side},
+    ]),
+  ]}
+>
+  <PrisSide
+    etikett={familiePris.etikett}
+    tittel={familiePris.tittel}
+    intro={familiePris.intro}
+    andreTittel={familiePris.andreTittel}
+    andreAvsnitt={familiePris.andreAvsnitt}
+    pris={familiePris.pris}
+    prisUnder={familiePris.prisUnder}
+    prisInnledning={familiePris.prisInnledning}
+    punkter={familiePris.punkter}
+    prisFot={familiePris.prisFot}
+    avslutningTittel={familiePris.avslutningTittel}
+    avslutningTekst={familiePris.avslutningTekst}
+    filHoyre={familiePris.bilder.hoyre}
+    filVenstre={familiePris.bilder.venstre}
+    filBunn={familiePris.bilder.bunn}
+  />
+</Base>

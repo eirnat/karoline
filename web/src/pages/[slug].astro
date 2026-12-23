@@ -1,5 +1,5 @@
 ---
-// Tjenestesider (/bryllup, /familie, /kjaerestebilder, /ansattbilder) og vanlige sider (/om, /kontakt, /priser).
+// Tjenestesider (/bryllup, /familie, /kjaerestebilder, /ansattbilder) og vanlige sider (/om, /kontakt).
 import Base from '../layouts/Base.astro'
 import Bilde from '../components/Bilde.astro'
 import StoryKort from '../components/StoryKort.astro'
@@ -76,7 +76,7 @@ const schema = kategori
   schema={schema}
 >
   {
-    erOm && <OmMeg bilde={side?.bilde} ingress={side?.ingress} metodeHtml={tekstHtml} omtaler={omtaler} googleUrl={i?.googleUrl} />
+    erOm && <OmMeg bilde={side?.bilde} ingress={side?.ingress} metodeHtml={tekstHtml} omtaler={omtaler} />
   }
 
   {

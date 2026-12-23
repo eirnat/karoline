@@ -31,8 +31,8 @@ export const om = {
       'Jeg holder til i Bergen og fotograferer bryllup på hele Vestlandet, fra Bergen og Hardanger til Stavanger og resten av Jæren. Jeg reiser også gjerne lenger, og elsker å få oppleve nye steder.',
     ],
   },
-  omtalerEtikett: 'Fine ord fra tidligere brudepar',
-  omtalerTittel: 'Deres opplevelser',
+  omtalerTittel: 'Fine ord',
+  googleAnmeldelser: 'https://maps.app.goo.gl/o1H2ky63h99cJft78',
   avslutning: 'Fortell meg gjerne litt om dere og hva dere planlegger. Jeg gleder meg til å bli bedre kjent med dere!',
 }
 

@@ -5,7 +5,7 @@ import Bilde from '../../components/Bilde.astro'
 import Kontaktfelt from '../../components/Kontaktfelt.astro'
 import {stories, story as hentStory, innstillinger} from '../../lib/data'
 import {bildeUrl, harBilde, visningsforhold} from '../../lib/bilde'
-import {kortTekst, manedAar, sesong, storyUrl, typeKort, typeTekst, utenPlassholder} from '../../lib/tekst'
+import {kortTekst, manedAar, sesong, sitatTekst, storyUrl, typeKort, typeTekst, utenPlassholder} from '../../lib/tekst'
 import {brodsmuler} from '../../lib/schema'
 import type {Bilde as BildeT} from '../../lib/typer'
 
@@ -193,7 +193,7 @@ const delUrl = encodeURIComponent(side)
   {
     s.omtale && (
       <section class="story__omtale">
-        <blockquote>«{s.omtale.sitat.replace(/^«|»$/g, '')}»</blockquote>
+        <blockquote>«{sitatTekst(s.omtale.sitat)}»</blockquote>
         {s.omtale.navn && <p class="etikett etikett--liten">{s.omtale.navn}</p>}
       </section>
     )

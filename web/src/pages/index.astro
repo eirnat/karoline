@@ -8,6 +8,7 @@ import Kontaktfelt from '../components/Kontaktfelt.astro'
 import Profiler from '../components/Profiler.astro'
 import {innstillinger, kategorier, stories, faqForside, omtaleForside, forsideBilder} from '../lib/data'
 import {bedrift, faqSide} from '../lib/schema'
+import {sitatTekst} from '../lib/tekst'
 import {bildeUrl, harBilde, visAnsatt} from '../lib/bilde'
 import type {Bilde} from '../lib/typer'
 
@@ -156,7 +157,7 @@ const schema = [bedrift(i, Astro.site!, harBilde(karusell[0]?.bilde) ? bildeUrl(
     omtale && (
       <section class="omtale">
         <figure>
-          <blockquote>«{omtale.sitat.replace(/^«|»$/g, '')}»</blockquote>
+          <blockquote>«{sitatTekst(omtale.sitat)}»</blockquote>
           {(omtale.navn || omtale.sted) && <figcaption>{[omtale.navn, omtale.sted].filter(Boolean).join(' · ')}</figcaption>}
         </figure>
       </section>

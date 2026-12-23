@@ -48,6 +48,12 @@ export function utenPlassholder(t?: string) {
   return t.trim()
 }
 
+// Studio-sitat kan allerede ha anførselstegn. Siden legger på «» selv.
+export function sitatTekst(sitat?: string) {
+  if (!sitat) return ''
+  return sitat.trim().replace(/^["«“”„‟]+|["»“”„‟]+$/g, '').trim()
+}
+
 export function instagramAdresse(brukernavn?: string) {
   const ig = brukernavn?.replace(/^@/, '').trim()
   if (!ig || ig.startsWith('[')) return ''

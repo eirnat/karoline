@@ -1,0 +1,277 @@
+---
+import Bilde from './Bilde.astro'
+import {harBilde} from '../lib/bilde'
+import type {PrisBildeFil} from '../lib/priser'
+import type {Bilde as BildeType} from '../lib/typer'
+
+interface Props {
+  etikett: string
+  tittel: string
+  intro: string[]
+  andreTittel: string
+  andreAvsnitt: string[]
+  pris: string
+  prisUnder: string
+  prisInnledning: string
+  punkter: string[]
+  prisFot: string
+  avslutningTittel: string
+  avslutningTekst: string
+  filHoyre?: PrisBildeFil
+  filVenstre?: PrisBildeFil
+  filBunn?: PrisBildeFil
+  sanityHoyre?: BildeType
+  sanityVenstre?: BildeType
+  sanityBunn?: BildeType
+}
+
+const {
+  etikett,
+  tittel,
+  intro,
+  andreTittel,
+  andreAvsnitt,
+  pris,
+  prisUnder,
+  prisInnledning,
+  punkter,
+  prisFot,
+  avslutningTittel,
+  avslutningTekst,
+  filHoyre,
+  filVenstre,
+  filBunn,
+  sanityHoyre,
+  sanityVenstre,
+  sanityBunn,
+} = Astro.props
+---
+
+<article class="pris">
+  <section class="pris-rad">
+    <div class="pris-rad__tekst">
+      <p class="etikett">{etikett}</p>
+      <h1>{tittel}</h1>
+      <span class="pris-strek"></span>
+      {intro.map((avsnitt) => <p>{avsnitt}</p>)}
+    </div>
+    <div class="pris-rad__bilde">
+      {
+        filHoyre ? (
+          <img src={filHoyre.src} alt={filHoyre.alt} width={filHoyre.width} height={filHoyre.height} />
+        ) : (
+          <Bilde
+            bilde={sanityHoyre}
+            alt={sanityHoyre?.alt || tittel}
+            sizes="(max-width: 720px) 100vw, 45vw"
+            lazy={false}
+          />
+        )
+      }
+    </div>
+  </section>
+
+  <hr class="pris-skille" />
+
+  <section class="pris-rad pris-rad--speil">
+    <div class="pris-rad__bilde">
+      {
+        filVenstre ? (
+          <img src={filVenstre.src} alt={filVenstre.alt} width={filVenstre.width} height={filVenstre.height} />
+        ) : (
+          <Bilde
+            bilde={sanityVenstre}
+            alt={sanityVenstre?.alt || andreTittel}
+            sizes="(max-width: 720px) 100vw, 45vw"
+          />
+        )
+      }
+    </div>
+    <div class="pris-rad__tekst">
+      <h2>{andreTittel}</h2>
+      <span class="pris-strek"></span>
+      {andreAvsnitt.map((avsnitt) => <p>{avsnitt}</p>)}
+    </div>
+  </section>
+
+  <section class="pris-felt">
+    <p class="pris-felt__sum">{pris}</p>
+    <p class="pris-felt__under">{prisUnder}</p>
+    <p class="pris-felt__innledning">{prisInnledning}</p>
+    <ul>
+      {punkter.map((punkt) => <li>{punkt}</li>)}
+    </ul>
+    <p class="pris-felt__fot">{prisFot}</p>
+  </section>
+
+  <section class="pris-slutt">
+    <h2>{avslutningTittel}</h2>
+    <span class="pris-strek pris-strek--midt"></span>
+    <p>{avslutningTekst}</p>
+    <a href="/kontakt" class="knapp knapp--merke knapp--full-mobil">Send en forespørsel</a>
+  </section>
+
+  <div class="pris-bunn">
+    {
+      filBunn ? (
+        <img src={filBunn.src} alt={filBunn.alt} width={filBunn.width} height={filBunn.height} />
+      ) : harBilde(sanityBunn ?? null) ? (
+        <Bilde bilde={sanityBunn} alt={sanityBunn?.alt || tittel} sizes="100vw" />
+      ) : (
+        <Bilde bilde={sanityBunn} alt={tittel} sizes="100vw" forhold={1.5} />
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .pris-rad {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 48px 64px;
+    align-items: start;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 72px var(--kant) 56px;
+  }
+  .pris-rad--speil {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    padding-top: 56px;
+    padding-bottom: 72px;
+  }
+  .pris-rad__bilde img,
+  .pris-rad__bilde :global(.bilde) {
+    width: 100%;
+    height: auto;
+  }
+  .pris-rad__tekst .etikett {
+    margin-bottom: 16px;
+  }
+  .pris-rad h1 {
+    font-size: clamp(40px, 4vw, 56px);
+  }
+  .pris-rad h2 {
+    font-size: clamp(36px, 3.6vw, 48px);
+  }
+  .pris-rad__tekst p:not(.etikett) {
+    font-size: 18px;
+    line-height: 1.7;
+  }
+  .pris-rad__tekst p:not(.etikett) + p:not(.etikett) {
+    margin-top: 1.15em;
+  }
+  .pris-strek {
+    display: block;
+    width: 56px;
+    height: 2px;
+    margin: 20px 0 28px;
+    background: var(--merke);
+  }
+  .pris-strek--midt {
+    margin-right: auto;
+    margin-left: auto;
+  }
+  .pris-skille {
+    height: 1px;
+    margin: 0 var(--kant);
+    border: 0;
+    background: var(--merke);
+  }
+  .pris-felt {
+    background: var(--felt-mork);
+    color: var(--paa-mork);
+    padding: 88px var(--kant) 80px;
+    text-align: center;
+  }
+  .pris-felt__sum {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(40px, 4.5vw, 56px);
+    line-height: 1.15;
+    color: var(--paa-mork);
+  }
+  .pris-felt__under {
+    margin-top: 12px;
+    font-family: var(--grotesk);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--paa-mork-dempet);
+  }
+  .pris-felt__innledning {
+    margin: 36px 0 16px;
+    font-size: 18px;
+  }
+  .pris-felt ul {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 520px;
+  }
+  .pris-felt li {
+    padding: 10px 0;
+    border-top: 1px solid rgb(242 241 232 / 0.18);
+    font-size: 18px;
+  }
+  .pris-felt li:last-child {
+    border-bottom: 1px solid rgb(242 241 232 / 0.18);
+  }
+  .pris-felt__fot {
+    margin: 28px auto 0;
+    max-width: 560px;
+    color: var(--paa-mork-dempet);
+  }
+  .pris-slutt {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 88px 24px 80px;
+    text-align: center;
+  }
+  .pris-slutt h2 {
+    font-size: clamp(36px, 3.6vw, 48px);
+  }
+  .pris-slutt p {
+    margin: 0 auto;
+    max-width: 560px;
+    font-size: 18px;
+  }
+  .pris-slutt .knapp {
+    margin-top: 36px;
+  }
+  .pris-bunn img,
+  .pris-bunn :global(.bilde) {
+    width: 100%;
+    height: auto;
+  }
+  .pris-bunn :global(.bilde img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 720px) {
+    .pris-rad,
+    .pris-rad--speil {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding: 40px 24px 36px;
+    }
+    .pris-rad--speil .pris-rad__bilde {
+      order: 2;
+    }
+    .pris-rad h1,
+    .pris-rad h2 {
+      font-size: 36px;
+    }
+    .pris-skille {
+      margin: 0 24px;
+    }
+    .pris-felt {
+      padding: 56px 24px 48px;
+    }
+    .pris-slutt {
+      padding: 56px 24px 48px;
+    }
+  }
+</style>

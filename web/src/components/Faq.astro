@@ -12,8 +12,8 @@ const {sporsmal, tittel = 'Ofte stilte spørsmål'} = Astro.props
     <section class="faq">
       <h2 class="h-seksjon">{tittel}</h2>
       <span class="strek" />
-      {sporsmal.map((f, n) => (
-        <details open={n === 0}>
+      {sporsmal.map((f) => (
+        <details name="faq">
           <summary>{f.sporsmal}</summary>
           <p>{f.svar}</p>
         </details>
@@ -21,3 +21,19 @@ const {sporsmal, tittel = 'Ofte stilte spørsmål'} = Astro.props
     </section>
   )
 }
+
+<script>
+  document.querySelectorAll<HTMLElement>('.faq').forEach((seksjon) => {
+    seksjon.addEventListener(
+      'toggle',
+      (e) => {
+        const aapnet = e.target
+        if (!(aapnet instanceof HTMLDetailsElement) || !aapnet.open) return
+        seksjon.querySelectorAll('details').forEach((annet) => {
+          if (annet !== aapnet) annet.open = false
+        })
+      },
+      true,
+    )
+  })
+</script>

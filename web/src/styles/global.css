@@ -83,6 +83,16 @@ p { margin: 0; }
 }
 .knapp:hover { background: var(--overskrift); color: var(--bakgrunn); }
 .knapp--liten { padding: 14px 32px; }
+.knapp--merke {
+  border-color: var(--merke);
+  background: var(--merke);
+  color: var(--bakgrunn);
+}
+.knapp--merke:hover {
+  background: #9a5f2c;
+  border-color: #9a5f2c;
+  color: var(--bakgrunn);
+}
 
 /* --- Seksjoner --- */
 .seksjon { padding: 0 var(--kant) 120px; }
@@ -105,22 +115,33 @@ p { margin: 0; }
 
 /* --- Kortgrid for oppdrag --- */
 .kortgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 32px; }
-.kort { display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: var(--svart); }
-.kort h3 { font-size: clamp(32px, 2.4vw, 36px); }
+.kort { display: flex; flex-direction: column; gap: 14px; min-width: 0; container-type: inline-size; text-decoration: none; color: var(--svart); }
+.kort h3 { font-size: min(clamp(32px, 2.4vw, 36px), 9.6cqi); overflow-wrap: anywhere; }
 
 /* --- FAQ --- */
 .faq { max-width: 860px; margin: 0 auto; padding: 120px 24px; }
 .faq details { border-top: 1px solid var(--linjegra); padding: 24px 0; }
 .faq details:last-of-type { border-bottom: 1px solid var(--linjegra); }
 .faq summary { cursor: pointer; font-family: var(--serif); font-weight: 400; font-style: italic; font-size: clamp(32px, 2.4vw, 36px); line-height: 1.15; list-style-position: outside; }
-.faq details p { margin-top: 16px; }
+.faq details p { margin-top: 16px; white-space: pre-line; }
 
 /* --- Kontaktfelt --- */
-.kontaktfelt { border-top: 1px solid var(--lysgra); padding: 112px 24px; text-align: center; }
-.kontaktfelt--gra { background: var(--lysgra); border-top: 0; }
-.kontaktfelt h2 { font-size: clamp(32px, 3vw, 40px); }
-.kontaktfelt p { margin: 20px auto 0; max-width: 560px; font-size: 18px; }
-.kontaktfelt .knapp { margin-top: 36px; }
+.kontaktfelt { background: var(--felt-mork); color: var(--paa-mork); border-top: 0; padding: 112px 24px; text-align: center; }
+.kontaktfelt--gra { background: var(--felt-mork); border-top: 0; }
+.kontaktfelt h2 { font-size: clamp(32px, 3vw, 40px); color: var(--paa-mork); }
+.kontaktfelt p { margin: 20px auto 0; max-width: 560px; font-size: 18px; color: var(--paa-mork); }
+.kontaktfelt .knapp {
+  margin-top: 36px;
+  border-color: var(--bakgrunn);
+  background: var(--bakgrunn);
+  color: var(--overskrift);
+}
+.kontaktfelt .knapp:hover {
+  background: var(--merke);
+  border-color: var(--merke);
+  color: var(--bakgrunn);
+}
+.kontaktfelt :focus-visible { outline-color: var(--paa-mork); }
 
 @media (max-width: 720px) {
   .seksjon { padding: 0 0 56px; }
