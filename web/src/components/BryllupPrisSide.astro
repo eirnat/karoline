@@ -1,18 +1,26 @@
 ---
-import {bryllupPris} from '../lib/priser'
+import Bilde from './Bilde.astro'
+import {harBilde} from '../lib/bilde'
+import type {BryllupPrisInnhold} from '../lib/priser'
+
+interface Props {
+  pris: BryllupPrisInnhold
+}
+
+const {pris} = Astro.props
 ---
 
 <article class="bryllup-pris">
   <section class="bryllup-pris__intro">
-    <p class="etikett">{bryllupPris.etikett}</p>
-    <h1>{bryllupPris.tittel}</h1>
-    <p class="bryllup-pris__ingress">{bryllupPris.ingress}</p>
+    <p class="etikett">{pris.etikett}</p>
+    <h1>{pris.tittel}</h1>
+    <p class="bryllup-pris__ingress">{pris.ingress}</p>
     <span class="pris-strek"></span>
-    {bryllupPris.intro.map((avsnitt) => <p>{avsnitt}</p>)}
+    {pris.intro.map((avsnitt) => <p>{avsnitt}</p>)}
   </section>
 
   {
-    bryllupPris.pakker.map((pakke) => (
+    pris.pakker.map((pakke, i) => (
       <section class:list={['pakke', {'pakke--mork': pakke.mork, 'pakke--speil': pakke.speil}]}>
         <div class="pakke__tekst">
           <h2>{pakke.tittel}</h2>
@@ -23,12 +31,21 @@ import {bryllupPris} from '../lib/priser'
           ))}
           {pakke.cta && (
             <a href="/kontakt" class="knapp knapp--full-mobil">
-              {bryllupPris.cta}
+              {pris.cta}
             </a>
           )}
         </div>
         <div class="pakke__bilde">
-          <img src={pakke.bilde.src} alt={pakke.bilde.alt} width={pakke.bilde.width} height={pakke.bilde.height} />
+          {harBilde(pakke.sanityBilde ?? null) ? (
+            <Bilde
+              bilde={pakke.sanityBilde}
+              alt={pakke.sanityBilde?.alt || pakke.bilde.alt}
+              sizes="(max-width: 720px) 100vw, 45vw"
+              lazy={i > 0}
+            />
+          ) : (
+            <img src={pakke.bilde.src} alt={pakke.bilde.alt} width={pakke.bilde.width} height={pakke.bilde.height} />
+          )}
         </div>
       </section>
     ))
@@ -36,11 +53,11 @@ import {bryllupPris} from '../lib/priser'
 
   <section class="bryllup-pris__blokk">
     <hr class="pris-skille" />
-    <h2>{bryllupPris.inkludertTittel}</h2>
+    <h2>{pris.inkludertTittel}</h2>
     <span class="pris-strek"></span>
     <div class="bryllup-pris__kolonner">
       {
-        bryllupPris.inkludert.map((del) => (
+        pris.inkludert.map((del) => (
           <div>
             <h3>{del.tittel}</h3>
             {del.avsnitt.map((avsnitt) => (
@@ -54,11 +71,11 @@ import {bryllupPris} from '../lib/priser'
 
   <section class="bryllup-pris__blokk">
     <hr class="pris-skille" />
-    <h2>{bryllupPris.praktiskTittel}</h2>
+    <h2>{pris.praktiskTittel}</h2>
     <span class="pris-strek"></span>
     <div class="bryllup-pris__kolonner">
       {
-        bryllupPris.praktisk.map((del) => (
+        pris.praktisk.map((del) => (
           <div>
             <h3>{del.tittel}</h3>
             {del.avsnitt.map((avsnitt) => (
@@ -68,15 +85,14 @@ import {bryllupPris} from '../lib/priser'
         ))
       }
     </div>
-    <p class="bryllup-pris__fot">{bryllupPris.praktiskFot}</p>
   </section>
 
   <section class="bryllup-pris__slutt">
     <hr class="pris-skille" />
-    <h2>{bryllupPris.avslutningTittel}</h2>
+    <h2>{pris.avslutningTittel}</h2>
     <span class="pris-strek pris-strek--midt"></span>
-    {bryllupPris.avslutningTekst.map((avsnitt) => <p>{avsnitt}</p>)}
-    <a href="/kontakt" class="knapp knapp--full-mobil">{bryllupPris.cta}</a>
+    {pris.avslutningTekst.map((avsnitt) => <p>{avsnitt}</p>)}
+    <a href="/kontakt" class="knapp knapp--full-mobil">{pris.cta}</a>
   </section>
 </article>
 
@@ -164,7 +180,8 @@ import {bryllupPris} from '../lib/priser'
   .pakke .knapp {
     margin-top: 32px;
   }
-  .pakke__bilde img {
+  .pakke__bilde img,
+  .pakke__bilde :global(.bilde) {
     width: 100%;
     height: auto;
   }
@@ -210,10 +227,6 @@ import {bryllupPris} from '../lib/priser'
   }
   .bryllup-pris__kolonner p + p {
     margin-top: 1.15em;
-  }
-  .bryllup-pris__fot {
-    margin-top: 40px;
-    font-size: 18px;
   }
 
   .bryllup-pris__slutt {

@@ -68,10 +68,20 @@ export const structure: StructureResolver = async (S, context) => {
             .component(ForsideRekkefolge),
         ),
       S.divider(),
-      S.documentTypeListItem('page').title('Sider (Om, Kontakt, Priser)').icon(DocumentTextIcon),
+      S.documentTypeListItem('page').title('Sider (Om, Kontakt)').icon(DocumentTextIcon),
+      S.listItem()
+        .id('pris-bryllup')
+        .title('Priser: Bryllupsfotografering')
+        .icon(HeartIcon)
+        .child(S.document().schemaType('prisBryllup').documentId('prisBryllup').title('Priser: Bryllupsfotografering')),
+      S.listItem()
+        .id('pris-familie')
+        .title('Priser: Familiefotografering')
+        .icon(UsersIcon)
+        .child(S.document().schemaType('prisFamilie').documentId('prisFamilie').title('Priser: Familiefotografering')),
       S.documentTypeListItem('faq').title('Spørsmål og svar').icon(HelpCircleIcon),
       S.documentTypeListItem('testimonial').title('Omtaler').icon(CommentIcon),
-      S.documentTypeListItem('category').title('Tjenester og priser').icon(TagIcon),
+      S.documentTypeListItem('category').title('Tjenester').icon(TagIcon),
       S.divider(),
       S.listItem()
         .id('innstillinger')

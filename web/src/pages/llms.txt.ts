@@ -1,6 +1,6 @@
 // Kort, ren tekst om bedriften og alle oppdrag, for KI-tjenester (llmstxt.org).
 import type {APIRoute} from 'astro'
-import {innstillinger, kategorier, stories, faqForside} from '../lib/data'
+import {innstillinger, kategorier, stories, faqForside, prisBryllup, prisFamilie} from '../lib/data'
 import {googleAdresse, instagramAdresse, kortTekst, storyUrl, typeTekst, utenPlassholder} from '../lib/tekst'
 
 export const GET: APIRoute = async ({site}) => {
@@ -8,6 +8,8 @@ export const GET: APIRoute = async ({site}) => {
   const k = await kategorier()
   const s = await stories()
   const faq = await faqForside()
+  const bryllup = await prisBryllup()
+  const familie = await prisFamilie()
   const url = (p: string) => new URL(p, site).href
 
   const linjer = [
@@ -20,8 +22,8 @@ export const GET: APIRoute = async ({site}) => {
     ...k.map((x) => `- [${x.navn}](${url('/' + x.slug)}): ${[x.kortTekst, utenPlassholder(x.prisFra)].filter(Boolean).join(' ')}`),
     '',
     '## Tjenester og priser',
-    `- [Bryllupsfotografering](${url('/priser/bryllup')}): Heldag 40 000 kr, halvdag 32 500 kr, vielse og portretter 27 000 kr, forlovelsesfotografering 6 000 kr. Alle priser inkl. mva.`,
-    `- [Familiefotografering](${url('/priser/familie')}): 6 000 – 7 000 kr inkl. mva.`,
+    `- [Bryllupsfotografering](${url('/priser/bryllup')}): ${bryllup.pakker.map((p) => `${p.tittel} ${p.pris}`).join(', ')}.`,
+    `- [Familiefotografering](${url('/priser/familie')}): ${familie.pris} ${familie.prisUnder}.`,
     '',
     '## Oppdrag',
     ...s.map((x) => `- [${x.navn}](${url(storyUrl(x))}): ${[typeTekst(x), x.lokale, x.sted, x.dato?.slice(0, 4)].filter(Boolean).join(', ')}. ${kortTekst(utenPlassholder(x.fortelling), 200)}`.trim()),

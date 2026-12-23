@@ -149,6 +149,20 @@ a.knapp--merke:hover {
   color: var(--bakgrunn);
 }
 .kontaktfelt :focus-visible { outline-color: var(--paa-mork); }
+.kontaktfelt--lys { background: var(--bakgrunn); color: var(--overskrift); }
+.kontaktfelt--lys h2,
+.kontaktfelt--lys p { color: var(--overskrift); }
+.kontaktfelt--lys .knapp {
+  border-color: var(--overskrift);
+  background: transparent;
+  color: var(--overskrift);
+}
+.kontaktfelt--lys .knapp:hover {
+  background: var(--merke);
+  border-color: var(--merke);
+  color: var(--bakgrunn);
+}
+.kontaktfelt--lys :focus-visible { outline-color: var(--svart); }
 
 @media (max-width: 720px) {
   .seksjon { padding: 0 0 56px; }

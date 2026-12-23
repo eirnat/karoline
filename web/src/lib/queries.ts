@@ -73,6 +73,23 @@ export const OMTALE_FORSIDE = `*[_type == "testimonial" && forsiden == true][0]{
 
 export const OMTALER_OM = `*[_type == "testimonial" && omSiden == true]{sitat, navn, sted}`
 
+export const PRIS_BRYLLUP = `*[_id == "prisBryllup"][0]{
+  etikett, tittel, ingress, intro, knappetekst,
+  pakker[]{_key, tittel, pris, avsnitt, visKnapp, "bilde": bilde${BILDE}},
+  inkludertTittel, inkludert[]{_key, tittel, avsnitt},
+  praktiskTittel, praktisk[]{_key, tittel, avsnitt},
+  avslutningTittel, avslutningTekst, seo
+}`
+
+export const PRIS_FAMILIE = `*[_id == "prisFamilie"][0]{
+  etikett, tittel, intro, andreTittel, andreAvsnitt,
+  pris, prisUnder, prisInnledning, punkter, prisFot,
+  avslutningTittel, avslutningTekst, seo,
+  "bildeHoyre": bildeHoyre${BILDE},
+  "bildeVenstre": bildeVenstre${BILDE},
+  "bildeBunn": bildeBunn${BILDE}
+}`
+
 export const SIDER = `*[_type == "page" && defined(slug.current)]{
   tittel, "slug": slug.current, ingress,
   tekst[]{

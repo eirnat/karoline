@@ -161,7 +161,7 @@ const schema = kategori
 
   <Faq sporsmal={faq} />
 
-  {!erKontakt && <Kontaktfelt overskrift={erOm ? 'La oss bli bedre kjent!' : erBryllup ? i?.kontaktOverskrift : 'Lyst på bilder?'} tekst={erOm ? om.avslutning : erBryllup ? i?.kontaktTekst : 'Fortell meg litt om hvem dere er og hva dere ønsker dere, så finner vi et sted og en dag sammen.'} />}
+  {!erKontakt && <Kontaktfelt lys={erOm} overskrift={erOm ? 'La oss bli bedre kjent!' : erBryllup ? i?.kontaktOverskrift : 'Lyst på bilder?'} tekst={erOm ? om.avslutning : erBryllup ? i?.kontaktTekst : 'Fortell meg litt om hvem dere er og hva dere ønsker dere, så finner vi et sted og en dag sammen.'} />}
 </Base>
 
 <style>

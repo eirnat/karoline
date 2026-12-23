@@ -9,7 +9,7 @@ import {projectId, dataset} from './env'
 import {Logo} from './components/Logo'
 import {useFeltHandlinger} from './assist/feltHandlinger'
 
-const SINGLETONS = new Set(['siteSettings', 'loseBilder'])
+const SINGLETONS = new Set(['siteSettings', 'loseBilder', 'prisBryllup', 'prisFamilie'])
 
 export default defineConfig({
   name: 'default',

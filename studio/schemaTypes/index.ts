@@ -8,5 +8,20 @@ import {testimonial} from './testimonial'
 import {page} from './page'
 import {siteSettings} from './siteSettings'
 import {loseBilder} from './loseBilder'
+import {prisBryllup} from './prisBryllup'
+import {prisFamilie} from './prisFamilie'
 
-export const schemaTypes = [bilde, seo, story, loseBilder, category, location, faq, testimonial, page, siteSettings]
+export const schemaTypes = [
+  bilde,
+  seo,
+  story,
+  loseBilder,
+  category,
+  location,
+  faq,
+  testimonial,
+  page,
+  prisBryllup,
+  prisFamilie,
+  siteSettings,
+]

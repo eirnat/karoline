@@ -161,6 +161,9 @@ export function demoSvar(query: string, params: Record<string, unknown>): unknow
       return omtalerDemo.filter((o) => o.omSiden)
     case Q.SIDER:
       return sider
+    case Q.PRIS_BRYLLUP:
+    case Q.PRIS_FAMILIE:
+      return null
     case Q.STORY: {
       const st = stories.find((x) => x.slug === params.slug)
       if (!st) return null

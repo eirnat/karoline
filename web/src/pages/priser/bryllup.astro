@@ -1,23 +1,27 @@
 ---
 import Base from '../../layouts/Base.astro'
 import BryllupPrisSide from '../../components/BryllupPrisSide.astro'
-import {bryllupPris} from '../../lib/priser'
+import {prisBryllup} from '../../lib/data'
 import {brodsmuler} from '../../lib/schema'
 
+const pris = await prisBryllup()
 const side = new URL('/priser/bryllup', Astro.site).href
 ---
 
 <Base
   aktiv="priser"
-  tittel="Bryllupsfotografering – priser"
-  beskrivelse="Bryllupsfotografering i 2027: heldag 40 000 kr, halvdag 32 500 kr, vielse og portretter 27 000 kr og forlovelsesfotografering 6 000 kr. Alle priser inkl. mva."
+  tittel={pris.seo?.tittel || 'Bryllupsfotografering – priser'}
+  beskrivelse={
+    pris.seo?.beskrivelse ||
+    'Bryllupsfotografering: heldag 40 000 kr, halvdag 32 500 kr, vielse og portretter 27 000 kr og forlovelsesfotografering 6 000 kr.'
+  }
   schema={[
     {
       '@context': 'https://schema.org',
       '@type': 'Service',
       name: 'Bryllupsfotografering',
       serviceType: 'Bryllup',
-      description: bryllupPris.intro[0],
+      description: pris.intro[0],
       url: side,
       provider: {'@id': new URL('/#bedrift', Astro.site!).href},
       offers: {
@@ -33,5 +37,5 @@ const side = new URL('/priser/bryllup', Astro.site).href
     ]),
   ]}
 >
-  <BryllupPrisSide />
+  <BryllupPrisSide pris={pris} />
 </Base>

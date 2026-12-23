@@ -4,6 +4,7 @@
 import * as Q from './queries'
 import type {Bilde, Faq, Innstillinger, Kategori, Omtale, StoryKort} from './typer'
 import {utenPlassholder} from './tekst'
+import {slaaSammenBryllup, slaaSammenFamilie} from './priser'
 
 const DEMO = import.meta.env.DEMO === '1' || process.env.DEMO === '1'
 
@@ -70,6 +71,8 @@ export const faqKategori = async (kategoriId: string) => reneSporsmal(await q<Fa
 export const omtaleForside = () => q<Omtale>(Q.OMTALE_FORSIDE)
 export const omtalerOm = () => q<NonNullable<Omtale>[]>(Q.OMTALER_OM)
 export const sider = () => q<Side[]>(Q.SIDER)
+export const prisBryllup = async () => slaaSammenBryllup(await q(Q.PRIS_BRYLLUP))
+export const prisFamilie = async () => slaaSammenFamilie(await q(Q.PRIS_FAMILIE))
 
 export async function story(slug: string): Promise<StoryFull | null> {
   const s = await q<(Omit<StoryFull, 'sted'> & {sted?: {navn: string; region?: string; preposisjon?: 'i' | 'på'}}) | null>(Q.STORY, {slug})

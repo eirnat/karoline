@@ -1,10 +1,41 @@
 // Tekstene på prissidene. Bildene ligger i public/priser/.
+// Sanity kan overstyre feltene når dokumentene er publisert.
+
+import {harBilde} from './bilde'
+import type {Bilde} from './typer'
 
 export type PrisBildeFil = {
   src: string
   alt: string
   width: number
   height: number
+}
+
+export type SeoFelt = {tittel?: string; beskrivelse?: string}
+
+function tekst(verdi: unknown, reserve: string) {
+  return typeof verdi === 'string' && verdi.trim() ? verdi : reserve
+}
+
+function tekster(verdi: unknown, reserve: string[]) {
+  if (!Array.isArray(verdi)) return reserve
+  const rene = verdi.filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
+  return rene.length ? rene : reserve
+}
+
+function blokker(
+  verdi: unknown,
+  reserve: {tittel: string; avsnitt: string[]}[],
+) {
+  if (!Array.isArray(verdi) || !verdi.length) return reserve
+  return verdi.map((rad, i) => {
+    const r = (rad ?? {}) as {tittel?: string; avsnitt?: string[]}
+    const fallback = reserve[i]
+    return {
+      tittel: tekst(r.tittel, fallback?.tittel ?? ''),
+      avsnitt: tekster(r.avsnitt, fallback?.avsnitt ?? []),
+    }
+  })
 }
 
 export const familiePris = {
@@ -63,6 +94,7 @@ export type BryllupPakke = {
   mork: boolean
   speil: boolean
   bilde: PrisBildeFil
+  sanityBilde?: Bilde
 }
 
 export const bryllupPris = {
@@ -181,11 +213,115 @@ export const bryllupPris = {
       ],
     },
   ],
-  praktiskFot: 'Alle oppgitte priser gjelder for 2027 og er inkludert mva.',
   avslutningTittel: 'Skal vi bli bedre kjent?',
   avslutningTekst: [
     'Fortell meg gjerne litt om dere, hvor dere skal gifte dere og hva dere ser for dere på bryllupsdagen.',
     'Er dere usikre på hvilken fotopakke som passer best, hjelper jeg dere gjerne med å finne ut av det.',
     'Jeg gleder meg til å høre fra dere!',
   ],
+}
+
+export type BryllupPrisInnhold = {
+  etikett: string
+  tittel: string
+  ingress: string
+  intro: string[]
+  cta: string
+  pakker: BryllupPakke[]
+  inkludertTittel: string
+  inkludert: {tittel: string; avsnitt: string[]}[]
+  praktiskTittel: string
+  praktisk: {tittel: string; avsnitt: string[]}[]
+  avslutningTittel: string
+  avslutningTekst: string[]
+  seo?: SeoFelt
+}
+
+export type FamiliePrisInnhold = {
+  etikett: string
+  tittel: string
+  intro: string[]
+  andreTittel: string
+  andreAvsnitt: string[]
+  pris: string
+  prisUnder: string
+  prisInnledning: string
+  punkter: string[]
+  prisFot: string
+  avslutningTittel: string
+  avslutningTekst: string
+  filHoyre: PrisBildeFil
+  filVenstre: PrisBildeFil
+  filBunn: PrisBildeFil
+  sanityHoyre?: Bilde
+  sanityVenstre?: Bilde
+  sanityBunn?: Bilde
+  seo?: SeoFelt
+}
+
+export function slaaSammenBryllup(fraSanity: unknown): BryllupPrisInnhold {
+  const s = (fraSanity ?? {}) as Record<string, unknown>
+  const pakkerSanity = Array.isArray(s.pakker) && s.pakker.length ? s.pakker : bryllupPris.pakker
+  return {
+    etikett: tekst(s.etikett, bryllupPris.etikett),
+    tittel: tekst(s.tittel, bryllupPris.tittel),
+    ingress: tekst(s.ingress, bryllupPris.ingress),
+    intro: tekster(s.intro, bryllupPris.intro),
+    cta: tekst(s.knappetekst, bryllupPris.cta),
+    pakker: pakkerSanity.map((rad, i) => {
+      const r = (rad ?? {}) as {
+        tittel?: string
+        pris?: string
+        avsnitt?: string[]
+        visKnapp?: boolean
+        cta?: boolean
+        bilde?: Bilde | PrisBildeFil
+      }
+      const fallback = bryllupPris.pakker[i] ?? bryllupPris.pakker[bryllupPris.pakker.length - 1]
+      const sanityBilde = r.bilde && typeof r.bilde === 'object' && 'asset' in r.bilde ? (r.bilde as Bilde) : undefined
+      return {
+        tittel: tekst(r.tittel, fallback.tittel),
+        pris: tekst(r.pris, fallback.pris),
+        avsnitt: tekster(r.avsnitt, fallback.avsnitt),
+        cta: typeof r.visKnapp === 'boolean' ? r.visKnapp : typeof r.cta === 'boolean' ? r.cta : fallback.cta,
+        mork: i % 2 === 0,
+        speil: i % 2 === 1,
+        bilde: fallback.bilde,
+        sanityBilde: harBilde(sanityBilde ?? null) ? sanityBilde : undefined,
+      }
+    }),
+    inkludertTittel: tekst(s.inkludertTittel, bryllupPris.inkludertTittel),
+    inkludert: blokker(s.inkludert, bryllupPris.inkludert),
+    praktiskTittel: tekst(s.praktiskTittel, bryllupPris.praktiskTittel),
+    praktisk: blokker(s.praktisk, bryllupPris.praktisk),
+    avslutningTittel: tekst(s.avslutningTittel, bryllupPris.avslutningTittel),
+    avslutningTekst: tekster(s.avslutningTekst, bryllupPris.avslutningTekst),
+    seo: s.seo && typeof s.seo === 'object' ? (s.seo as SeoFelt) : undefined,
+  }
+}
+
+export function slaaSammenFamilie(fraSanity: unknown): FamiliePrisInnhold {
+  const s = (fraSanity ?? {}) as Record<string, unknown>
+  const bilde = (verdi: unknown) => (harBilde((verdi as Bilde) ?? null) ? (verdi as Bilde) : undefined)
+  return {
+    etikett: tekst(s.etikett, familiePris.etikett),
+    tittel: tekst(s.tittel, familiePris.tittel),
+    intro: tekster(s.intro, familiePris.intro),
+    andreTittel: tekst(s.andreTittel, familiePris.andreTittel),
+    andreAvsnitt: tekster(s.andreAvsnitt, familiePris.andreAvsnitt),
+    pris: tekst(s.pris, familiePris.pris),
+    prisUnder: tekst(s.prisUnder, familiePris.prisUnder),
+    prisInnledning: tekst(s.prisInnledning, familiePris.prisInnledning),
+    punkter: tekster(s.punkter, familiePris.punkter),
+    prisFot: tekst(s.prisFot, familiePris.prisFot),
+    avslutningTittel: tekst(s.avslutningTittel, familiePris.avslutningTittel),
+    avslutningTekst: tekst(s.avslutningTekst, familiePris.avslutningTekst),
+    filHoyre: familiePris.bilder.hoyre,
+    filVenstre: familiePris.bilder.venstre,
+    filBunn: familiePris.bilder.bunn,
+    sanityHoyre: bilde(s.bildeHoyre),
+    sanityVenstre: bilde(s.bildeVenstre),
+    sanityBunn: bilde(s.bildeBunn),
+    seo: s.seo && typeof s.seo === 'object' ? (s.seo as SeoFelt) : undefined,
+  }
 }

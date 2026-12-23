@@ -3,11 +3,12 @@ interface Props {
   overskrift?: string
   tekst?: string
   gra?: boolean
+  lys?: boolean
 }
-const {overskrift = 'Skal dere gifte dere?', tekst, gra = false} = Astro.props
+const {overskrift = 'Skal dere gifte dere?', tekst, gra = false, lys = false} = Astro.props
 ---
 
-<section id="kontakt" class:list={['kontaktfelt', {'kontaktfelt--gra': gra}]}>
+<section id="kontakt" class:list={['kontaktfelt', {'kontaktfelt--gra': gra, 'kontaktfelt--lys': lys}]}>
   <h2>{overskrift}</h2>
   {tekst && <p>{tekst}</p>}
   <a href="/kontakt" class="knapp knapp--full-mobil">Send forespørsel</a>

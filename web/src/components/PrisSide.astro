@@ -57,12 +57,19 @@ const {
     </div>
     <div class="pris-rad__bilde">
       {
-        filHoyre ? (
+        harBilde(sanityHoyre ?? null) ? (
+          <Bilde
+            bilde={sanityHoyre}
+            alt={sanityHoyre?.alt || tittel}
+            sizes="(max-width: 720px) 100vw, 45vw"
+            lazy={false}
+          />
+        ) : filHoyre ? (
           <img src={filHoyre.src} alt={filHoyre.alt} width={filHoyre.width} height={filHoyre.height} />
         ) : (
           <Bilde
             bilde={sanityHoyre}
-            alt={sanityHoyre?.alt || tittel}
+            alt={tittel}
             sizes="(max-width: 720px) 100vw, 45vw"
             lazy={false}
           />
@@ -76,12 +83,18 @@ const {
   <section class="pris-rad pris-rad--speil">
     <div class="pris-rad__bilde">
       {
-        filVenstre ? (
+        harBilde(sanityVenstre ?? null) ? (
+          <Bilde
+            bilde={sanityVenstre}
+            alt={sanityVenstre?.alt || andreTittel}
+            sizes="(max-width: 720px) 100vw, 45vw"
+          />
+        ) : filVenstre ? (
           <img src={filVenstre.src} alt={filVenstre.alt} width={filVenstre.width} height={filVenstre.height} />
         ) : (
           <Bilde
             bilde={sanityVenstre}
-            alt={sanityVenstre?.alt || andreTittel}
+            alt={andreTittel}
             sizes="(max-width: 720px) 100vw, 45vw"
           />
         )
@@ -113,10 +126,10 @@ const {
 
   <div class="pris-bunn">
     {
-      filBunn ? (
-        <img src={filBunn.src} alt={filBunn.alt} width={filBunn.width} height={filBunn.height} />
-      ) : harBilde(sanityBunn ?? null) ? (
+      harBilde(sanityBunn ?? null) ? (
         <Bilde bilde={sanityBunn} alt={sanityBunn?.alt || tittel} sizes="100vw" />
+      ) : filBunn ? (
+        <img src={filBunn.src} alt={filBunn.alt} width={filBunn.width} height={filBunn.height} />
       ) : (
         <Bilde bilde={sanityBunn} alt={tittel} sizes="100vw" forhold={1.5} />
       )

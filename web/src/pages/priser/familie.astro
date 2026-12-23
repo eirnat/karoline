@@ -1,28 +1,32 @@
 ---
 import Base from '../../layouts/Base.astro'
 import PrisSide from '../../components/PrisSide.astro'
-import {familiePris} from '../../lib/priser'
+import {prisFamilie} from '../../lib/data'
 import {brodsmuler} from '../../lib/schema'
 
+const pris = await prisFamilie()
 const side = new URL('/priser/familie', Astro.site).href
 ---
 
 <Base
   aktiv="priser"
-  tittel="Familiefotografering – priser"
-  beskrivelse="Lifestyle- og familiefotografering koster 6 000 – 7 000 kr inkl. mva. Naturlige familiebilder hjemme eller ute i naturen."
+  tittel={pris.seo?.tittel || 'Familiefotografering – priser'}
+  beskrivelse={
+    pris.seo?.beskrivelse ||
+    'Lifestyle- og familiefotografering koster 6 000 – 7 000 kr inkl. mva. Naturlige familiebilder hjemme eller ute i naturen.'
+  }
   schema={[
     {
       '@context': 'https://schema.org',
       '@type': 'Service',
       name: 'Lifestyle og familiefotografering',
       serviceType: 'Familiefotografering',
-      description: familiePris.intro[0],
+      description: pris.intro[0],
       url: side,
       provider: {'@id': new URL('/#bedrift', Astro.site!).href},
       offers: {
         '@type': 'Offer',
-        description: '6 000 – 7 000 kr inkl. mva',
+        description: `${pris.pris} ${pris.prisUnder}`.trim(),
         priceCurrency: 'NOK',
       },
     },
@@ -33,20 +37,23 @@ const side = new URL('/priser/familie', Astro.site).href
   ]}
 >
   <PrisSide
-    etikett={familiePris.etikett}
-    tittel={familiePris.tittel}
-    intro={familiePris.intro}
-    andreTittel={familiePris.andreTittel}
-    andreAvsnitt={familiePris.andreAvsnitt}
-    pris={familiePris.pris}
-    prisUnder={familiePris.prisUnder}
-    prisInnledning={familiePris.prisInnledning}
-    punkter={familiePris.punkter}
-    prisFot={familiePris.prisFot}
-    avslutningTittel={familiePris.avslutningTittel}
-    avslutningTekst={familiePris.avslutningTekst}
-    filHoyre={familiePris.bilder.hoyre}
-    filVenstre={familiePris.bilder.venstre}
-    filBunn={familiePris.bilder.bunn}
+    etikett={pris.etikett}
+    tittel={pris.tittel}
+    intro={pris.intro}
+    andreTittel={pris.andreTittel}
+    andreAvsnitt={pris.andreAvsnitt}
+    pris={pris.pris}
+    prisUnder={pris.prisUnder}
+    prisInnledning={pris.prisInnledning}
+    punkter={pris.punkter}
+    prisFot={pris.prisFot}
+    avslutningTittel={pris.avslutningTittel}
+    avslutningTekst={pris.avslutningTekst}
+    filHoyre={pris.filHoyre}
+    filVenstre={pris.filVenstre}
+    filBunn={pris.filBunn}
+    sanityHoyre={pris.sanityHoyre}
+    sanityVenstre={pris.sanityVenstre}
+    sanityBunn={pris.sanityBunn}
   />
 </Base>
