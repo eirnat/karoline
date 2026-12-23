@@ -14,8 +14,8 @@
   "observability": {"enabled": true},
   "vars": {
     // Fyll inn når Email Routing er satt opp på domenet (se README, steg «Kontaktskjema»)
-    "KONTAKT_FRA": "",
-    "KONTAKT_TIL": ""
+    "KONTAKT_FRA": "karoline.rage@lyse.net",
+    "KONTAKT_TIL": "karoline.rage@lyse.net"
   }
   // Slå på når Karolines adresse er bekreftet i Email Routing:
   // ,"send_email": [{"name": "EPOST", "destination_address": "<karolines-epost>"}]
