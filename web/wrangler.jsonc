@@ -13,10 +13,9 @@
   },
   "observability": {"enabled": true},
   "vars": {
-    // Fyll inn når Email Routing er satt opp på domenet (se README, steg «Kontaktskjema»)
-    "KONTAKT_FRA": "karoline.rage@lyse.net",
+    // Avsender må ligge på domenet i Cloudflare. Mottaker er Karolines vanlige adresse.
+    "KONTAKT_FRA": "skjema@karolinerage.no",
     "KONTAKT_TIL": "karoline.rage@lyse.net"
-  }
-  // Slå på når Karolines adresse er bekreftet i Email Routing:
-  // ,"send_email": [{"name": "EPOST", "destination_address": "<karolines-epost>"}]
+  },
+  "send_email": [{"name": "EPOST", "destination_address": "karoline.rage@lyse.net"}]
 }

@@ -7,9 +7,9 @@ interface Env {
   EPOST?: SendEmail
   /** Hemmelig nøkkel fra Turnstile: npx wrangler secret put TURNSTILE_SECRET */
   TURNSTILE_SECRET?: string
-  /** Avsender på et domene i Cloudflare, f.eks. skjema@fotografkarolinerage.com */
+  /** Avsender på et domene i Cloudflare, f.eks. skjema@karolinerage.no */
   KONTAKT_FRA?: string
-  /** Karolines bekreftede adresse i Email Routing */
+  /** Karolines adresse som skal motta skjemahenvendelser */
   KONTAKT_TIL?: string
 }
 
@@ -65,16 +65,18 @@ async function kontakt(request: Request, env: Env) {
     return svar(false, 'Fyll inn navn, en gyldig e-post og litt om hva dere ser for dere.')
   }
 
-  if (!env.EPOST || !env.KONTAKT_FRA || !env.KONTAKT_TIL || !env.TURNSTILE_SECRET) {
-    console.error('Kontaktskjema: e-post eller TURNSTILE_SECRET er ikke satt opp')
+  if (!env.EPOST || !env.KONTAKT_FRA || !env.KONTAKT_TIL) {
+    console.error('Kontaktskjema: e-post er ikke satt opp')
     return svar(false, 'Skjemaet er ikke ferdig satt opp ennå.', 503)
   }
 
   const ip = request.headers.get('CF-Connecting-IP')
   if (forOfte(ip || 'ukjent')) return svar(false, 'For mange forsøk. Vent en time og prøv igjen.', 429)
 
-  const ok = await sjekkTurnstile(felt('cf-turnstile-response'), env.TURNSTILE_SECRET, ip)
-  if (!ok) return svar(false, 'Spamsjekken feilet. Last siden på nytt og prøv igjen.')
+  if (env.TURNSTILE_SECRET) {
+    const ok = await sjekkTurnstile(felt('cf-turnstile-response'), env.TURNSTILE_SECRET, ip)
+    if (!ok) return svar(false, 'Spamsjekken feilet. Last siden på nytt og prøv igjen.')
+  }
 
   const fakta = [
     ['Navn', navn],

@@ -78,10 +78,10 @@ Adresser: tjenester ligger på `/bryllup`, `/familie`, `/tur`, `/ansattbilder`, 
 
 ## Kontaktskjema
 
-Skjemaet virker først når e-post er satt opp i Cloudflare:
+Skjemaet sender til `karoline.rage@lyse.net`. Avsender er `skjema@karolinerage.no`.
 
-1. **Hvor: Cloudflare** → Email Routing: bekreft Karolines adresse. Sjekk at eksisterende MX-poster for e-post ikke overskrives.
-2. **Hvor: Cursor**, `web/wrangler.jsonc`: fyll inn `KONTAKT_FRA` og `KONTAKT_TIL`, og slå på `send_email`.
-3. **Hvor: Terminal**, i `web/`: `npx wrangler secret put TURNSTILE_SECRET`. Uten denne hemmeligheten, og uten `PUBLIC_TURNSTILE_SITE_KEY` i bygget, sender ikke skjemaet e-post.
+1. **Hvor: Cloudflare** → Compute → Email Service → Email Routing → Destination Addresses: legg inn `karoline.rage@lyse.net` og bekreft e-posten Karoline får.
+2. Domenet `karolinerage.no` må kunne sende e-post i Cloudflare. Email Routing er allerede på; hvis sending feiler, slå på Email Sending for domenet.
+3. Valgfritt: `npx wrangler secret put TURNSTILE_SECRET` og `PUBLIC_TURNSTILE_SITE_KEY` i GitHub. Uten Turnstile sender skjemaet likevel, med skjult robotfelt og begrensning på antall forsøk.
 
 Repoet er offentlig. Legg aldri tokens eller `.env` i koden.

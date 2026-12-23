@@ -1,6 +1,6 @@
 import {createImageUrlBuilder} from '@sanity/image-url'
 import {sanityConfig} from './sanity'
-import type {Bilde} from './typer'
+import type {Bilde, BildeFokus, BildeUtsnitt} from './typer'
 
 const builder = createImageUrlBuilder(sanityConfig)
 
@@ -25,10 +25,30 @@ export function srcset(b: Bilde, bredder: number[], forhold?: number, filnavn?: 
 const TONER = ['#8d7b6c', '#927a5c', '#7a6858', '#a08b76', '#6e5d50', '#9a8674']
 export const tone = (i: number) => TONER[((i % TONER.length) + TONER.length) % TONER.length]
 
-type Utsnitt = {top?: number; bottom?: number; left?: number; right?: number}
-
-function erUtsnitt(crop: unknown): crop is Utsnitt {
+function erUtsnitt(crop: Bilde['crop']): crop is BildeUtsnitt {
   return Boolean(crop) && typeof crop === 'object'
+}
+
+function erFokus(hotspot: Bilde['hotspot']): hotspot is BildeFokus {
+  return Boolean(hotspot) && typeof hotspot === 'object'
+}
+
+const klem = (n: number) => Math.min(100, Math.max(0, n))
+
+// Fokuspunktet slik det ligger i det synlige utsnittet. Brukes når CSS
+// beskjærer bildet videre, for eksempel i karusellen på forsiden.
+export function fokusPunkt(b: Bilde) {
+  const crop = erUtsnitt(b?.crop) ? b.crop : {}
+  const fokus = erFokus(b?.hotspot) ? b.hotspot : {}
+  const left = crop.left || 0
+  const top = crop.top || 0
+  const bredde = 1 - left - (crop.right || 0)
+  const hoyde = 1 - top - (crop.bottom || 0)
+  const x = typeof fokus.x === 'number' ? fokus.x : 0.5
+  const y = typeof fokus.y === 'number' ? fokus.y : 0.5
+  const px = bredde > 0.05 ? ((x - left) / bredde) * 100 : 50
+  const py = hoyde > 0.05 ? ((y - top) / hoyde) * 100 : 50
+  return `${klem(px).toFixed(2)}% ${klem(py).toFixed(2)}%`
 }
 
 // Forholdet slik bildet faktisk vises. Utsnitt satt i Studio tas med,

@@ -1,3 +1,6 @@
+export type BildeUtsnitt = {top?: number; bottom?: number; left?: number; right?: number}
+export type BildeFokus = {x?: number; y?: number; width?: number; height?: number}
+
 export type Bilde = {
   _key?: string
   alt?: string
@@ -7,8 +10,8 @@ export type Bilde = {
   forsidePlass?: number
   kategori?: {navn: string; slug: string}
   asset?: {_ref: string}
-  crop?: unknown
-  hotspot?: unknown
+  crop?: BildeUtsnitt | null
+  hotspot?: BildeFokus | null
   dim?: {width: number; height: number; aspectRatio: number}
   lqip?: string
 } | null

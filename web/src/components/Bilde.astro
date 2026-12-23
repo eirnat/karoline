@@ -1,7 +1,7 @@
 ---
 // Ett bilde fra Sanity, i riktig størrelse og format.
 // Mangler bildet, vises en nøytral gråtone (som i skissene) med alt-teksten som etikett.
-import {bildeUrl, harBilde, srcset, tone, forholdFra} from '../lib/bilde'
+import {bildeUrl, fokusPunkt, harBilde, srcset, tone, forholdFra} from '../lib/bilde'
 import type {Bilde} from '../lib/typer'
 
 interface Props {
@@ -37,7 +37,10 @@ const {
 const ar = forhold ?? forholdFra(bilde ?? null)
 const tekst = alt ?? bilde?.alt ?? ''
 const finnes = harBilde(bilde ?? null)
-const bakgrunn = bilde?.lqip ? `background-image:url(${bilde.lqip});background-size:cover;` : `background:${tone(i)};`
+const fokus = fokusPunkt(bilde ?? null)
+const bakgrunn = bilde?.lqip
+  ? `background-image:url(${bilde.lqip});background-size:cover;background-position:${fokus};`
+  : `background:${tone(i)};`
 ---
 
 <div class={`bilde ${klasse}`} style={`aspect-ratio:${ar};${bakgrunn}${style}`} role={finnes ? undefined : 'img'} aria-label={finnes ? undefined : tekst || undefined}>
@@ -52,6 +55,7 @@ const bakgrunn = bilde?.lqip ? `background-image:url(${bilde.lqip});background-s
         decoding="async"
         width={1200}
         height={Math.round(1200 / ar)}
+        style={`object-position:${fokus}`}
       />
     )
   }

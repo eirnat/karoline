@@ -1,6 +1,6 @@
 // Gjør Sanity-tekst om til HTML, også bilder som ligger inne i teksten.
 import {escapeHTML, toHTML} from '@portabletext/to-html'
-import {bildeUrl, forholdFra, harBilde, srcset, tone} from './bilde'
+import {bildeUrl, fokusPunkt, forholdFra, harBilde, srcset, tone} from './bilde'
 import type {Bilde} from './typer'
 
 function tryggLqip(lqip?: string) {
@@ -22,9 +22,10 @@ function bildeTilHtml(bilde: Bilde, nr: number) {
   const src = escapeHTML(bildeUrl(bilde, 1200))
   const sett = escapeHTML(srcset(bilde, bredder))
   const lqip = tryggLqip(bilde.lqip)
-  const bakgrunn = lqip ? `background-image:url(${lqip});background-size:cover;` : ''
+  const fokus = fokusPunkt(bilde)
+  const bakgrunn = lqip ? `background-image:url(${lqip});background-size:cover;background-position:${fokus};` : ''
   const hoyde = Math.round(1200 / ar)
-  return `<figure class="brodtekst__bilde"><div class="brodtekst__ramme" style="aspect-ratio:${ar};${bakgrunn}"><img src="${src}" srcset="${sett}" sizes="(max-width: 768px) 100vw, 720px" alt="${alt}" loading="lazy" decoding="async" width="1200" height="${hoyde}" /></div>${tekst}</figure>`
+  return `<figure class="brodtekst__bilde"><div class="brodtekst__ramme" style="aspect-ratio:${ar};${bakgrunn}"><img src="${src}" srcset="${sett}" sizes="(max-width: 768px) 100vw, 720px" alt="${alt}" loading="lazy" decoding="async" width="1200" height="${hoyde}" style="object-position:${fokus}" /></div>${tekst}</figure>`
 }
 
 export function tekstTilHtml(verdi: unknown) {
