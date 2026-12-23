@@ -390,6 +390,13 @@ const delUrl = encodeURIComponent(side)
     cursor: pointer;
     display: inline-flex;
     align-items: center;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .dele__knapp:hover,
+  a.dele__knapp:hover {
+    background: var(--merke);
+    border-color: var(--merke);
+    color: var(--bakgrunn);
   }
 
   .story__omtale {

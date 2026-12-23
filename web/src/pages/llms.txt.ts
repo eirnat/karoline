@@ -20,7 +20,7 @@ export const GET: APIRoute = async ({site}) => {
     ...k.map((x) => `- [${x.navn}](${url('/' + x.slug)}): ${[x.kortTekst, utenPlassholder(x.prisFra)].filter(Boolean).join(' ')}`),
     '',
     '## Tjenester og priser',
-    `- [Bryllup](${url('/priser/bryllup')}): Heldag 40 000 kr, halvdag 32 500 kr, vielse og portretter 27 000 kr. Alle priser inkl. mva.`,
+    `- [Bryllupsfotografering](${url('/priser/bryllup')}): Heldag 40 000 kr, halvdag 32 500 kr, vielse og portretter 27 000 kr, forlovelsesfotografering 6 000 kr. Alle priser inkl. mva.`,
     `- [Familiefotografering](${url('/priser/familie')}): 6 000 – 7 000 kr inkl. mva.`,
     '',
     '## Oppdrag',

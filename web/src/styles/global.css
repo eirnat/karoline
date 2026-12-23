@@ -80,17 +80,24 @@ p { margin: 0; }
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.knapp:hover { background: var(--overskrift); color: var(--bakgrunn); }
+.knapp:hover,
+a.knapp:hover {
+  background: var(--merke);
+  border-color: var(--merke);
+  color: var(--bakgrunn);
+}
 .knapp--liten { padding: 14px 32px; }
 .knapp--merke {
   border-color: var(--merke);
   background: var(--merke);
   color: var(--bakgrunn);
 }
-.knapp--merke:hover {
-  background: #9a5f2c;
-  border-color: #9a5f2c;
+.knapp--merke:hover,
+a.knapp--merke:hover {
+  background: var(--merke);
+  border-color: var(--merke);
   color: var(--bakgrunn);
 }
 

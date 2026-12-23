@@ -1,0 +1,267 @@
+---
+import {bryllupPris} from '../lib/priser'
+---
+
+<article class="bryllup-pris">
+  <section class="bryllup-pris__intro">
+    <p class="etikett">{bryllupPris.etikett}</p>
+    <h1>{bryllupPris.tittel}</h1>
+    <p class="bryllup-pris__ingress">{bryllupPris.ingress}</p>
+    <span class="pris-strek"></span>
+    {bryllupPris.intro.map((avsnitt) => <p>{avsnitt}</p>)}
+  </section>
+
+  {
+    bryllupPris.pakker.map((pakke) => (
+      <section class:list={['pakke', {'pakke--mork': pakke.mork, 'pakke--speil': pakke.speil}]}>
+        <div class="pakke__tekst">
+          <h2>{pakke.tittel}</h2>
+          <p class="pakke__pris">{pakke.pris}</p>
+          <span class="pris-strek"></span>
+          {pakke.avsnitt.map((avsnitt) => (
+            <p>{avsnitt}</p>
+          ))}
+          {pakke.cta && (
+            <a href="/kontakt" class="knapp knapp--full-mobil">
+              {bryllupPris.cta}
+            </a>
+          )}
+        </div>
+        <div class="pakke__bilde">
+          <img src={pakke.bilde.src} alt={pakke.bilde.alt} width={pakke.bilde.width} height={pakke.bilde.height} />
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="bryllup-pris__blokk">
+    <hr class="pris-skille" />
+    <h2>{bryllupPris.inkludertTittel}</h2>
+    <span class="pris-strek"></span>
+    <div class="bryllup-pris__kolonner">
+      {
+        bryllupPris.inkludert.map((del) => (
+          <div>
+            <h3>{del.tittel}</h3>
+            {del.avsnitt.map((avsnitt) => (
+              <p>{avsnitt}</p>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="bryllup-pris__blokk">
+    <hr class="pris-skille" />
+    <h2>{bryllupPris.praktiskTittel}</h2>
+    <span class="pris-strek"></span>
+    <div class="bryllup-pris__kolonner">
+      {
+        bryllupPris.praktisk.map((del) => (
+          <div>
+            <h3>{del.tittel}</h3>
+            {del.avsnitt.map((avsnitt) => (
+              <p>{avsnitt}</p>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+    <p class="bryllup-pris__fot">{bryllupPris.praktiskFot}</p>
+  </section>
+
+  <section class="bryllup-pris__slutt">
+    <hr class="pris-skille" />
+    <h2>{bryllupPris.avslutningTittel}</h2>
+    <span class="pris-strek pris-strek--midt"></span>
+    {bryllupPris.avslutningTekst.map((avsnitt) => <p>{avsnitt}</p>)}
+    <a href="/kontakt" class="knapp knapp--full-mobil">{bryllupPris.cta}</a>
+  </section>
+</article>
+
+<style>
+  .bryllup-pris__intro {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 72px var(--kant) 64px;
+  }
+  .bryllup-pris__intro .etikett {
+    margin-bottom: 16px;
+  }
+  .bryllup-pris__intro h1 {
+    font-size: clamp(40px, 4vw, 56px);
+  }
+  .bryllup-pris__ingress {
+    margin-top: 20px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(24px, 2.4vw, 32px);
+    line-height: 1.25;
+  }
+  .bryllup-pris__intro p:not(.etikett):not(.bryllup-pris__ingress) {
+    font-size: 18px;
+    line-height: 1.7;
+  }
+  .bryllup-pris__intro p + p {
+    margin-top: 1.15em;
+  }
+
+  .pakke {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 48px 64px;
+    align-items: center;
+    padding: 72px var(--kant);
+  }
+  .pakke--speil {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+  .pakke--speil .pakke__tekst {
+    order: 2;
+  }
+  .pakke--mork {
+    background: var(--felt-mork);
+    color: var(--paa-mork);
+  }
+  .pakke--mork h2,
+  .pakke--mork .pakke__pris {
+    color: var(--paa-mork);
+  }
+  .pakke--mork :focus-visible {
+    outline-color: var(--paa-mork);
+  }
+  .pakke--mork .knapp {
+    border-color: var(--paa-mork);
+    color: var(--paa-mork);
+    background: transparent;
+  }
+  .pakke--mork .knapp:hover,
+  .pakke--mork a.knapp:hover {
+    background: var(--merke);
+    border-color: var(--merke);
+    color: var(--bakgrunn);
+  }
+  .pakke h2 {
+    font-size: clamp(36px, 3.6vw, 48px);
+  }
+  .pakke__pris {
+    margin-top: 16px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(24px, 2.2vw, 32px);
+    line-height: 1.25;
+  }
+  .pakke__tekst p:not(.pakke__pris) {
+    font-size: 18px;
+    line-height: 1.7;
+  }
+  .pakke__tekst p + p {
+    margin-top: 1.15em;
+  }
+  .pakke .knapp {
+    margin-top: 32px;
+  }
+  .pakke__bilde img {
+    width: 100%;
+    height: auto;
+  }
+
+  .pris-strek {
+    display: block;
+    width: 56px;
+    height: 2px;
+    margin: 20px 0 28px;
+    background: var(--merke);
+  }
+  .pris-strek--midt {
+    margin-right: auto;
+    margin-left: auto;
+  }
+  .pris-skille {
+    height: 2px;
+    margin: 0 0 40px;
+    border: 0;
+    background: var(--merke);
+  }
+
+  .bryllup-pris__blokk {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 72px var(--kant) 24px;
+  }
+  .bryllup-pris__blokk h2 {
+    font-size: clamp(32px, 3.2vw, 44px);
+  }
+  .bryllup-pris__kolonner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 64px;
+  }
+  .bryllup-pris__kolonner h3 {
+    margin-bottom: 16px;
+    font-size: clamp(26px, 2.2vw, 32px);
+  }
+  .bryllup-pris__kolonner p {
+    font-size: 18px;
+    line-height: 1.7;
+  }
+  .bryllup-pris__kolonner p + p {
+    margin-top: 1.15em;
+  }
+  .bryllup-pris__fot {
+    margin-top: 40px;
+    font-size: 18px;
+  }
+
+  .bryllup-pris__slutt {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 72px var(--kant) 88px;
+    text-align: center;
+  }
+  .bryllup-pris__slutt h2 {
+    font-size: clamp(36px, 3.6vw, 48px);
+  }
+  .bryllup-pris__slutt p {
+    margin: 0 auto;
+    max-width: 560px;
+    font-size: 18px;
+  }
+  .bryllup-pris__slutt p + p {
+    margin-top: 1.15em;
+  }
+  .bryllup-pris__slutt .knapp {
+    margin-top: 36px;
+  }
+
+  @media (max-width: 720px) {
+    .bryllup-pris__intro {
+      padding: 40px 24px 36px;
+    }
+    .bryllup-pris__intro h1,
+    .pakke h2,
+    .bryllup-pris__slutt h2 {
+      font-size: 36px;
+    }
+    .pakke,
+    .pakke--speil {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding: 48px 24px;
+    }
+    .pakke--speil .pakke__tekst {
+      order: 0;
+    }
+    .bryllup-pris__blokk {
+      padding: 48px 24px 16px;
+    }
+    .bryllup-pris__kolonner {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+    .bryllup-pris__slutt {
+      padding: 48px 24px 56px;
+    }
+  }
+</style>
