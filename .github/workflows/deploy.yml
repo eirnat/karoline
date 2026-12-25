@@ -27,7 +27,7 @@ jobs:
       PUBLIC_SANITY_PROJECT_ID: ${{ vars.PUBLIC_SANITY_PROJECT_ID || 'ujffh8q9' }}
       PUBLIC_SANITY_DATASET: ${{ vars.PUBLIC_SANITY_DATASET || 'production' }}
       PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
-      SITE_URL: ${{ vars.SITE_URL || 'https://fotografkarolinerage.com' }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://karolinerage.no' }}
       # Utleggingen hoppes over til Cloudflare-nøklene er lagt inn under
       # Settings → Secrets and variables → Actions
       HAR_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}

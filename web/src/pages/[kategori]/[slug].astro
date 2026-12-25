@@ -5,7 +5,7 @@ import Bilde from '../../components/Bilde.astro'
 import Kontaktfelt from '../../components/Kontaktfelt.astro'
 import {stories, story as hentStory, innstillinger} from '../../lib/data'
 import {bildeUrl, harBilde, visningsforhold} from '../../lib/bilde'
-import {kortTekst, manedAar, sesong, sitatTekst, storyUrl, typeKort, typeTekst, utenPlassholder} from '../../lib/tekst'
+import {kortTekst, manedAar, offentligSti, sesong, sitatTekst, storyUrl, typeKort, typeTekst, utenPlassholder} from '../../lib/tekst'
 import {brodsmuler} from '../../lib/schema'
 import type {Bilde as BildeT} from '../../lib/typer'
 
@@ -72,7 +72,7 @@ const rader: {bilder: NonNullable<BildeT>[]; start: number}[] = []
 }
 
 const forsidebilde = harBilde(s.forsidebilde ?? null) ? s.forsidebilde : bilder[0]
-const side = new URL(Astro.url.pathname, Astro.site).href
+const side = new URL(offentligSti(Astro.url.pathname), Astro.site).href
 const fortelling = utenPlassholder(s.fortelling)
 
 const schema = [

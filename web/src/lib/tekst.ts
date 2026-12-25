@@ -35,6 +35,14 @@ export function storyUrl(s: {slug: string; kategori: {slug: string}}) {
   return `/${s.kategori.slug}/${s.slug}`
 }
 
+// Astro.url.pathname blir /index.html og /familie.html når build.format er «file».
+// Offentlige adresser skal være / og /familie.
+export function offentligSti(pathname: string) {
+  let sti = pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+  if (sti !== '/' && sti.endsWith('/')) sti = sti.slice(0, -1)
+  return sti || '/'
+}
+
 export function kortTekst(tekst = '', maks = 155) {
   const t = tekst.replace(/\s+/g, ' ').trim()
   if (t.length <= maks) return t

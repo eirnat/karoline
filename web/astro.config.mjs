@@ -31,7 +31,7 @@ function hentDatoer() {
 }
 
 export default defineConfig({
-  site: env.SITE_URL || 'https://fotografkarolinerage.com',
+  site: env.SITE_URL || 'https://karolinerage.no',
   trailingSlash: 'never',
   build: {format: 'file'},
   redirects: {

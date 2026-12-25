@@ -70,7 +70,7 @@ Adresser: tjenester ligger på `/bryllup`, `/familie`, `/tur`, `/ansattbilder`, 
 
 1. **Hvor: GitHub** → Settings → Secrets and variables → Actions:
    - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
-   - Variables: `PUBLIC_TURNSTILE_SITE_KEY` (påkrevd for kontaktskjemaet), `SITE_URL`, og `PUBLIC_SANITY_PROJECT_ID` hvis du vil bruke et annet prosjekt
+   - Variables: `PUBLIC_TURNSTILE_SITE_KEY` (påkrevd for kontaktskjemaet), `SITE_URL` (`https://karolinerage.no`), og `PUBLIC_SANITY_PROJECT_ID` hvis du vil bruke et annet prosjekt
 
    Prosjekt-ID-en `ujffh8q9` er lagt inn i koden. Siden bygges ved hver endring, men legges ikke ut før Cloudflare-nøklene finnes.
 2. **Hvor: Sanity** → API → Webhooks: URL `https://api.github.com/repos/eirnat/karoline/dispatches`, projeksjon `{"event_type": "sanity-publish"}`, header `Authorization: Bearer <GitHub-token>`. Tokenet skal være en finmasket tilgangsnøkkel som bare gjelder dette repoet, med rettigheten Contents: Read and write og ingen andre rettigheter. GitHub krever den skrivetilgangen for å starte et bygg. En klassisk nøkkel med full `repo`-tilgang skal ikke brukes.
